@@ -10,6 +10,28 @@ import android.content.SharedPreferences;
 import android.widget.RemoteViews;
 
 public class MoodWidgetProvider extends AppWidgetProvider {
+  // Compact 2×2 home widget: four big mood taps
+  private static final String[] MOOD_IDS = {"joy", "calm", "tired", "sad"};
+  private static final int[] MOOD_BUTTONS = {
+    R.id.mood_btn_joy, R.id.mood_btn_calm, R.id.mood_btn_tired, R.id.mood_btn_sad
+  };
+  private static final int[] MOOD_LABELS = {
+    R.id.mood_label_joy, R.id.mood_label_calm, R.id.mood_label_tired, R.id.mood_label_sad
+  };
+
+  @Override
+  public void onReceive(Context context, Intent intent) {
+    if (MoodWidgetStore.ACTION_SET_MOOD.equals(intent.getAction())) {
+      String moodId = intent.getStringExtra(MoodWidgetStore.EXTRA_MOOD_ID);
+      if (moodId != null && !moodId.isEmpty()) {
+        MoodWidgetStore.setMyMood(context, moodId);
+        refreshAll(context);
+      }
+      return;
+    }
+    super.onReceive(context, intent);
+  }
+
   @Override
   public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
     for (int appWidgetId : appWidgetIds) {
@@ -21,34 +43,76 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     SharedPreferences prefs = MoodWidgetStore.prefs(context);
     RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.mood_widget);
 
+    String selected = prefs.getString(MoodWidgetStore.ME_MOOD_ID, "");
+    String meMood = prefs.getString(MoodWidgetStore.ME_MOOD, "");
+    String meActivity = prefs.getString(MoodWidgetStore.ME_ACTIVITY, "");
+    String partnerName = prefs.getString(MoodWidgetStore.PARTNER_NAME, "");
+    String partnerMood = prefs.getString(MoodWidgetStore.PARTNER_MOOD, "");
+    boolean paired = prefs.getBoolean(MoodWidgetStore.PAIRED, false);
+
     views.setTextViewText(R.id.widget_title, "anyta<3");
-    views.setTextViewText(R.id.widget_me_name, prefs.getString(MoodWidgetStore.ME_NAME, "Я"));
+    views.setTextViewText(R.id.widget_status, buildStatus(meMood, meActivity, paired, partnerName, partnerMood));
     views.setTextViewText(R.id.widget_me_emoji, prefs.getString(MoodWidgetStore.ME_EMOJI, "·"));
-    views.setTextViewText(R.id.widget_me_mood, prefs.getString(MoodWidgetStore.ME_MOOD, "пока тихо"));
+    views.setTextViewText(R.id.widget_me_mood, meMood.isEmpty() ? "тыкни настроение" : meMood);
     views.setTextViewText(
-        R.id.widget_me_activity, prefs.getString(MoodWidgetStore.ME_ACTIVITY, "чем занят(а) — не указано"));
+        R.id.widget_partner_emoji, prefs.getString(MoodWidgetStore.PARTNER_EMOJI, paired ? "♡" : "·"));
+    views.setTextViewText(
+        R.id.widget_partner_mood, partnerMood.isEmpty() ? "пара" : partnerMood);
 
-    views.setTextViewText(
-        R.id.widget_partner_name, prefs.getString(MoodWidgetStore.PARTNER_NAME, "Пара"));
-    views.setTextViewText(
-        R.id.widget_partner_emoji, prefs.getString(MoodWidgetStore.PARTNER_EMOJI, "·"));
-    views.setTextViewText(
-        R.id.widget_partner_mood, prefs.getString(MoodWidgetStore.PARTNER_MOOD, "ожидаем"));
-    views.setTextViewText(
-        R.id.widget_partner_activity,
-        prefs.getString(MoodWidgetStore.PARTNER_ACTIVITY, "ещё не в комнате"));
-
-    Intent intent = new Intent(context, MainActivity.class);
-    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-    PendingIntent pendingIntent =
+    Intent openApp = new Intent(context, MainActivity.class);
+    openApp.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+    PendingIntent openPending =
         PendingIntent.getActivity(
             context,
-            0,
-            intent,
+            100,
+            openApp,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    views.setOnClickPendingIntent(R.id.widget_root, pendingIntent);
+    views.setOnClickPendingIntent(R.id.widget_header, openPending);
+
+    for (int i = 0; i < MOOD_IDS.length; i++) {
+      String moodId = MOOD_IDS[i];
+      int buttonId = MOOD_BUTTONS[i];
+      boolean isSelected = moodId.equals(selected);
+      views.setInt(
+          buttonId,
+          "setBackgroundResource",
+          isSelected ? R.drawable.mood_widget_btn_selected : R.drawable.mood_widget_btn);
+      views.setTextColor(
+          MOOD_LABELS[i], isSelected ? 0xFFE8E6E3 : 0xB8B7C0C8);
+
+      Intent moodIntent = new Intent(context, MoodWidgetProvider.class);
+      moodIntent.setAction(MoodWidgetStore.ACTION_SET_MOOD);
+      moodIntent.putExtra(MoodWidgetStore.EXTRA_MOOD_ID, moodId);
+      moodIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
+      PendingIntent moodPending =
+          PendingIntent.getBroadcast(
+              context,
+              200 + i,
+              moodIntent,
+              PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+      views.setOnClickPendingIntent(buttonId, moodPending);
+    }
 
     appWidgetManager.updateAppWidget(appWidgetId, views);
+  }
+
+  private static String buildStatus(
+      String meMood, String meActivity, boolean paired, String partnerName, String partnerMood) {
+    if (meMood == null || meMood.isEmpty()) {
+      return "тыкни настроение";
+    }
+    StringBuilder status = new StringBuilder(meMood);
+    if (meActivity != null && !meActivity.trim().isEmpty()) {
+      status.append(" · ").append(meActivity.trim());
+    }
+    if (paired && partnerName != null && !partnerName.isEmpty()) {
+      status.append(" · ");
+      status.append(partnerName);
+      if (partnerMood != null && !partnerMood.isEmpty() && !"пара".equals(partnerMood)) {
+        status.append(" ").append(partnerMood.toLowerCase());
+      }
+    }
+    return status.toString();
   }
 
   public static void refreshAll(Context context) {
@@ -56,9 +120,8 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     ComponentName component = new ComponentName(context, MoodWidgetProvider.class);
     int[] ids = manager.getAppWidgetIds(component);
     if (ids == null || ids.length == 0) return;
-    Intent intent = new Intent(context, MoodWidgetProvider.class);
-    intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
-    intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
-    context.sendBroadcast(intent);
+    for (int id : ids) {
+      updateAppWidget(context, manager, id);
+    }
   }
 }

@@ -12,12 +12,13 @@ public class MoodWidgetPlugin extends Plugin {
   public void update(PluginCall call) {
     String meName = call.getString("meName", "Я");
     String meEmoji = call.getString("meEmoji", "·");
-    String meMood = call.getString("meMood", "пока тихо");
-    String meActivity = call.getString("meActivity", "чем занят(а) — не указано");
+    String meMood = call.getString("meMood", "тыкни настроение");
+    String meMoodId = call.getString("meMoodId", "");
+    String meActivity = call.getString("meActivity", "");
     String partnerName = call.getString("partnerName", "Пара");
     String partnerEmoji = call.getString("partnerEmoji", "·");
-    String partnerMood = call.getString("partnerMood", "ожидаем");
-    String partnerActivity = call.getString("partnerActivity", "ещё не в комнате");
+    String partnerMood = call.getString("partnerMood", "пара");
+    String partnerActivity = call.getString("partnerActivity", "");
     boolean paired = Boolean.TRUE.equals(call.getBoolean("paired", false));
     String updatedAt = call.getString("updatedAt", "");
 
@@ -26,6 +27,7 @@ public class MoodWidgetPlugin extends Plugin {
         meName,
         meEmoji,
         meMood,
+        meMoodId,
         meActivity,
         partnerName,
         partnerEmoji,
@@ -38,6 +40,17 @@ public class MoodWidgetPlugin extends Plugin {
 
     JSObject result = new JSObject();
     result.put("ok", true);
+    call.resolve(result);
+  }
+
+  @PluginMethod
+  public void getState(PluginCall call) {
+    android.content.SharedPreferences prefs = MoodWidgetStore.prefs(getContext());
+    JSObject result = new JSObject();
+    result.put("meMoodId", prefs.getString(MoodWidgetStore.ME_MOOD_ID, ""));
+    result.put("meActivity", prefs.getString(MoodWidgetStore.ME_ACTIVITY, ""));
+    result.put("meName", prefs.getString(MoodWidgetStore.ME_NAME, "Я"));
+    result.put("updatedAt", prefs.getString(MoodWidgetStore.UPDATED_AT, ""));
     call.resolve(result);
   }
 }

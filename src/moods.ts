@@ -27,6 +27,7 @@ export interface DayEntry {
   date: string
   moodId: MoodId
   note: string
+  activity?: string
   /** @deprecated kept optional for older localStorage rows; not shown in UI */
   suggestion?: Suggestion
   savedAt: string
@@ -35,7 +36,7 @@ export interface DayEntry {
 export const MOODS: Mood[] = [
   { id: 'joy', emoji: '😊', label: 'Радость', accent: '#c9b29a' },
   { id: 'calm', emoji: '😌', label: 'Спокойствие', accent: '#8a9aa6' },
-  { id: 'inspired', emoji: '✨', label: 'Воодушевление', accent: '#b7c0c8' },
+  { id: 'inspired', emoji: '💼', label: 'Занята', accent: '#b7c0c8' },
   { id: 'neutral', emoji: '😐', label: 'Нейтрально', accent: '#8e8790' },
   { id: 'tired', emoji: '😴', label: 'Усталость', accent: '#6f7a88' },
   { id: 'sad', emoji: '😔', label: 'Грусть', accent: '#6a5f6e' },
@@ -55,9 +56,9 @@ const SUGGESTIONS: Record<MoodId, Suggestion[]> = {
     { kind: 'rest', kindLabel: 'Отдых', text: 'Мягкий свет, окно и несколько страниц книги — ничего «полезного», только вы.' },
   ],
   inspired: [
-    { kind: 'cook', kindLabel: 'Готовить', text: 'Попробуйте новый соус или форму: сегодня рука сама тянется к эксперименту.' },
-    { kind: 'go', kindLabel: 'Куда выйти', text: 'Выставка, витрины, рынок — место, где глаза собирают идеи.' },
-    { kind: 'rest', kindLabel: 'Отдых', text: 'Запишите три мысли в заметки, пока они тёплые. Потом — короткая прогулка.' },
+    { kind: 'cook', kindLabel: 'Готовить', text: 'Быстрый перекус без готовки: тост, йогурт, что уже есть под рукой.' },
+    { kind: 'go', kindLabel: 'Куда выйти', text: 'Только по делу: короткий выход и сразу обратно к задачам.' },
+    { kind: 'rest', kindLabel: 'Отдых', text: 'Микропауза на 5 минут между делами — вода и выдох, без ленты.' },
   ],
   neutral: [
     { kind: 'cook', kindLabel: 'Готовить', text: 'Простое и тёплое: овсянка, тосты, любимый бульон — без лишних решений.' },

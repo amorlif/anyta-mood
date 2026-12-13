@@ -6,6 +6,7 @@ export interface MoodWidgetPayload {
   meName: string
   meEmoji: string
   meMood: string
+  meMoodId: string
   meActivity: string
   partnerName: string
   partnerEmoji: string
@@ -17,6 +18,12 @@ export interface MoodWidgetPayload {
 
 interface MoodWidgetPlugin {
   update(options: MoodWidgetPayload): Promise<void>
+  getState(): Promise<{
+    meMoodId: string
+    meActivity: string
+    meName: string
+    updatedAt: string
+  }>
 }
 
 const MoodWidget = registerPlugin<MoodWidgetPlugin>('MoodWidget')
@@ -35,12 +42,13 @@ export async function pushWidgetState(input: {
   const payload: MoodWidgetPayload = {
     meName: input.meName || 'Я',
     meEmoji: me?.emoji ?? '·',
-    meMood: me?.label ?? 'пока тихо',
-    meActivity: input.meActivity.trim() || 'чем занят(а) — не указано',
+    meMood: me?.label ?? 'тыкни настроение',
+    meMoodId: input.meMoodId ?? '',
+    meActivity: input.meActivity.trim() || '',
     partnerName: input.partner?.name || 'Пара',
     partnerEmoji: partnerMood?.emoji ?? '·',
-    partnerMood: partnerMood?.label ?? 'ожидаем',
-    partnerActivity: input.partner?.activity?.trim() || 'ещё не в комнате',
+    partnerMood: partnerMood?.label ?? 'пара',
+    partnerActivity: input.partner?.activity?.trim() || '',
     paired: Boolean(input.partner),
     updatedAt: new Date().toISOString(),
   }
@@ -49,5 +57,17 @@ export async function pushWidgetState(input: {
     await MoodWidget.update(payload)
   } catch (error) {
     console.warn('MoodWidget.update failed', error)
+  }
+}
+
+export async function pullWidgetMood(): Promise<MoodId | null> {
+  if (!Capacitor.isNativePlatform()) return null
+  try {
+    const state = await MoodWidget.getState()
+    const id = state.meMoodId
+    if (!id) return null
+    return id as MoodId
+  } catch {
+    return null
   }
 }

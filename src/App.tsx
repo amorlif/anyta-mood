@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { GlanceCard } from './components/GlanceCard'
-import { InstallPrompt } from './components/InstallPrompt'
 import { PairPanel } from './components/PairPanel'
 import {
   MOODS,
@@ -21,7 +20,9 @@ import {
 } from './pairApi'
 import type { PairSession, PresenceSnapshot } from './pairTypes'
 import { getEntryForDate, loadEntries, saveEntry } from './storage'
-import { pushWidgetState } from './widgetBridge'
+import { App as CapApp } from '@capacitor/app'
+import { Capacitor } from '@capacitor/core'
+import { pullWidgetMood, pushWidgetState } from './widgetBridge'
 import './App.css'
 
 function readGlanceFlag() {
@@ -39,12 +40,27 @@ function App() {
 
   const [moodId, setMoodId] = useState<MoodId | null>(() => getEntryForDate(todayKey())?.moodId ?? null)
   const [note, setNote] = useState(() => getEntryForDate(todayKey())?.note ?? '')
-  const [activity, setActivity] = useState('')
+  const [activity, setActivity] = useState(() => getEntryForDate(todayKey())?.activity ?? '')
   const [savedFlash, setSavedFlash] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
   const [pairBusy, setPairBusy] = useState(false)
   const [session, setSession] = useState<PairSession | null>(() => loadSession())
   const [presence, setPresence] = useState<PresenceSnapshot | null>(null)
+  const [moodTaps, setMoodTaps] = useState(0)
+  const [showEaster, setShowEaster] = useState(false)
+  const moodTapTimer = useRef<number | null>(null)
+
+  function handleMoodWordTap() {
+    if (moodTapTimer.current) window.clearTimeout(moodTapTimer.current)
+    const next = moodTaps + 1
+    if (next >= 5) {
+      setMoodTaps(0)
+      setShowEaster(true)
+      return
+    }
+    setMoodTaps(next)
+    moodTapTimer.current = window.setTimeout(() => setMoodTaps(0), 2500)
+  }
 
   const activeMood = moodId ? getMood(moodId) : null
   const past = entries.filter((entry) => entry.date !== dateKey)
@@ -59,6 +75,23 @@ function App() {
       partner: presence?.partner ?? null,
     })
   }, [moodId, activity, presence, session])
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+
+    const syncFromWidget = async () => {
+      const fromWidget = await pullWidgetMood()
+      if (fromWidget) setMoodId(fromWidget)
+    }
+
+    void syncFromWidget()
+    const sub = CapApp.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) void syncFromWidget()
+    })
+    return () => {
+      void sub.then((handle) => handle.remove())
+    }
+  }, [])
 
   useEffect(() => {
     if (!session) {
@@ -111,11 +144,18 @@ function App() {
       date: dateKey,
       moodId,
       note: note.trim().slice(0, 140),
+      activity: activity.trim().slice(0, 80),
       savedAt: new Date().toISOString(),
     }
 
     setEntries(saveEntry(entry))
     void syncPresence(moodId, activity, note)
+    void pushWidgetState({
+      meName: presence?.me.name || session?.name || 'Я',
+      meMoodId: moodId,
+      meActivity: activity,
+      partner: presence?.partner ?? null,
+    })
     setSavedFlash(true)
     window.setTimeout(() => setSavedFlash(false), 1600)
   }
@@ -215,7 +255,17 @@ function App() {
       <main className="shell">
         <header className="hero">
           <p className="eyebrow">{formatRuDate(dateKey)}</p>
-          <h1 className="brand">{'anyta<3'}</h1>
+          <h1 className="brand">
+            <button
+              type="button"
+              className="brand-egg"
+              onClick={handleMoodWordTap}
+              aria-label="Настроение"
+            >
+              Настроение
+            </button>{' '}
+            дня
+          </h1>
         </header>
 
         {(session || presence) && (
@@ -293,8 +343,6 @@ function App() {
           onLeave={handleLeave}
         />
 
-        <InstallPrompt />
-
         <section className="history" aria-labelledby="history-title">
           <div className="history-head">
             <h2 id="history-title">История</h2>
@@ -335,10 +383,20 @@ function App() {
         </section>
 
         <p className="install-hint">
-          Android: установите APK и добавьте виджет «Настроение дня» на домашний экран. В браузере
-          также есть взгляд <a href="/?view=glance">/?view=glance</a>.
+          Виджет: долгое нажатие на рабочий стол → Виджеты → <strong>{'anyta<3'}</strong>
         </p>
       </main>
+
+      {showEaster && (
+        <button
+          type="button"
+          className="easter-overlay"
+          onClick={() => setShowEaster(false)}
+          aria-label="Закрыть"
+        >
+          <img src="/easter/jarvis-meme.jpg" alt="" className="easter-image" />
+        </button>
+      )}
     </div>
   )
 }

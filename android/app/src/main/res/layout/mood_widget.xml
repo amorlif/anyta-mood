@@ -5,117 +5,208 @@
     android:layout_height="match_parent"
     android:background="@drawable/mood_widget_background"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="10dp">
 
-    <TextView
-        android:id="@+id/widget_title"
+    <LinearLayout
+        android:id="@+id/widget_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="anyta&lt;3"
-        android:textColor="#E8E6E3"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingBottom="6dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.04"
+                android:text="anyta&lt;3"
+                android:textColor="#E8E6E3"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="тыкни настроение"
+                android:textColor="#90B7C0C8"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/mood_widget_chip"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="3dp">
+
+            <TextView
+                android:id="@+id/widget_me_emoji"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="·"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/widget_partner_emoji"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="·"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Hidden labels kept for provider compatibility -->
+    <TextView
+        android:id="@+id/widget_me_mood"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
+    <TextView
+        android:id="@+id/widget_partner_mood"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
         android:layout_weight="1"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingEnd="6dp">
+            android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/widget_me_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Я"
-                android:textAllCaps="true"
-                android:textColor="#B7C0C8"
-                android:textSize="10sp" />
+            <LinearLayout
+                android:id="@+id/mood_btn_joy"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/mood_widget_btn"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="4dp">
 
-            <TextView
-                android:id="@+id/widget_me_emoji"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="·"
-                android:textSize="22sp" />
+                <TextView
+                    android:id="@+id/mood_emoji_joy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="😊"
+                    android:textSize="30sp" />
 
-            <TextView
-                android:id="@+id/widget_me_mood"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="пока тихо"
-                android:textColor="#E8E6E3"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/mood_label_joy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Радость"
+                    android:textColor="#B8B7C0C8"
+                    android:textSize="9sp" />
+            </LinearLayout>
 
-            <TextView
-                android:id="@+id/widget_me_activity"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:text="чем занят(а)"
-                android:textColor="#BDB8B4"
-                android:textSize="11sp" />
+            <LinearLayout
+                android:id="@+id/mood_btn_calm"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/mood_widget_btn"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="4dp">
+
+                <TextView
+                    android:id="@+id/mood_emoji_calm"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="😌"
+                    android:textSize="30sp" />
+
+                <TextView
+                    android:id="@+id/mood_label_calm"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Спокойно"
+                    android:textColor="#B8B7C0C8"
+                    android:textSize="9sp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <View
-            android:layout_width="1dp"
-            android:layout_height="match_parent"
-            android:background="#33B7C0C8" />
-
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="6dp"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingStart="6dp">
+            android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/widget_partner_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Пара"
-                android:textAllCaps="true"
-                android:textColor="#B7C0C8"
-                android:textSize="10sp" />
+            <LinearLayout
+                android:id="@+id/mood_btn_tired"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/mood_widget_btn"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="4dp">
 
-            <TextView
-                android:id="@+id/widget_partner_emoji"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="·"
-                android:textSize="22sp" />
+                <TextView
+                    android:id="@+id/mood_emoji_tired"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="😴"
+                    android:textSize="30sp" />
 
-            <TextView
-                android:id="@+id/widget_partner_mood"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="ожидаем"
-                android:textColor="#E8E6E3"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/mood_label_tired"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Устала"
+                    android:textColor="#B8B7C0C8"
+                    android:textSize="9sp" />
+            </LinearLayout>
 
-            <TextView
-                android:id="@+id/widget_partner_activity"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:text="ещё не в комнате"
-                android:textColor="#BDB8B4"
-                android:textSize="11sp" />
+            <LinearLayout
+                android:id="@+id/mood_btn_sad"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/mood_widget_btn"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="4dp">
+
+                <TextView
+                    android:id="@+id/mood_emoji_sad"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="😔"
+                    android:textSize="30sp" />
+
+                <TextView
+                    android:id="@+id/mood_label_sad"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Грусть"
+                    android:textColor="#B8B7C0C8"
+                    android:textSize="9sp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

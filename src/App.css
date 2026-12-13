@@ -1,9 +1,15 @@
 .app {
   --mood-accent: var(--accent);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.2, 0.9, 0.2, 1);
+  --dur-fast: 0.18s;
+  --dur-med: 0.32s;
+  --dur-slow: 0.55s;
   position: relative;
   min-height: 100dvh;
   overflow-x: hidden;
   isolation: isolate;
+  transition: --mood-accent 0.45s var(--ease-out);
 }
 
 .atmosphere {
@@ -14,6 +20,7 @@
     radial-gradient(90% 60% at 50% -8%, rgba(138, 74, 84, 0.28) 0%, transparent 55%),
     radial-gradient(70% 50% at 100% 30%, rgba(183, 192, 200, 0.08) 0%, transparent 50%),
     linear-gradient(165deg, #141218 0%, #0c0b0e 48%, #12141a 100%);
+  transition: background 0.6s var(--ease-out);
 }
 
 .blob {
@@ -21,7 +28,9 @@
   border-radius: 50%;
   filter: blur(48px);
   opacity: 0.42;
-  animation: drift 20s ease-in-out infinite;
+  animation: drift 22s ease-in-out infinite;
+  will-change: transform;
+  transition: background 0.7s var(--ease-out), opacity 0.5s ease;
 }
 
 .blob-a {
@@ -87,13 +96,12 @@
 }
 
 .hero {
-  min-height: min(38dvh, 18rem);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.65rem;
-  padding-top: 1.1rem;
-  animation: rise 0.7s ease-out both;
+  justify-content: flex-start;
+  gap: 0.45rem;
+  padding-top: 0.35rem;
+  animation: rise var(--dur-slow) var(--ease-out) both;
 }
 
 .eyebrow {
@@ -102,6 +110,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-silver);
+  animation: soft-in 0.5s var(--ease-out) 0.05s both;
 }
 
 .brand {
@@ -113,6 +122,59 @@
   letter-spacing: -0.02em;
   color: var(--ink);
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.brand-egg {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  display: inline-block;
+  transform-origin: center bottom;
+  transition:
+    transform var(--dur-fast) var(--ease-press),
+    color var(--dur-med) ease,
+    text-shadow var(--dur-med) ease;
+}
+
+.brand-egg:active {
+  transform: scale(0.94) translateY(1px);
+  color: color-mix(in srgb, var(--mood-accent) 70%, var(--ink));
+  text-shadow: 0 0 18px color-mix(in srgb, var(--mood-accent) 45%, transparent);
+  transition-duration: 0.08s;
+}
+
+.easter-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  margin: 0;
+  border: 0;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 7, 10, 0.92);
+  cursor: pointer;
+  animation: fade-veil 0.35s var(--ease-out) both;
+}
+
+.easter-image {
+  max-width: min(100%, 28rem);
+  max-height: min(88dvh, 40rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 0.6rem;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(183, 192, 200, 0.18);
+  animation: rise-scale 0.4s var(--ease-out) both;
 }
 
 .lede {
@@ -127,7 +189,7 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  animation: rise 0.8s ease-out 0.08s both;
+  animation: rise 0.65s var(--ease-out) 0.06s both;
 }
 
 .mood-grid {
@@ -148,34 +210,59 @@
   align-items: center;
   gap: 0.35rem;
   transition:
-    transform 0.22s ease,
-    border-color 0.22s ease,
-    background 0.22s ease,
-    box-shadow 0.22s ease;
+    transform var(--dur-fast) var(--ease-press),
+    border-color var(--dur-med) ease,
+    background var(--dur-med) ease,
+    box-shadow var(--dur-med) ease;
   backdrop-filter: blur(10px);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  animation: rise 0.5s var(--ease-out) both;
 }
+
+.mood-chip:nth-child(1) { animation-delay: 0.08s; }
+.mood-chip:nth-child(2) { animation-delay: 0.11s; }
+.mood-chip:nth-child(3) { animation-delay: 0.14s; }
+.mood-chip:nth-child(4) { animation-delay: 0.17s; }
+.mood-chip:nth-child(5) { animation-delay: 0.2s; }
+.mood-chip:nth-child(6) { animation-delay: 0.23s; }
+.mood-chip:nth-child(7) { animation-delay: 0.26s; }
+.mood-chip:nth-child(8) { animation-delay: 0.29s; }
 
 .mood-chip:hover {
   border-color: color-mix(in srgb, var(--mood-accent) 50%, var(--accent-silver));
 }
 
+.mood-chip:active {
+  transform: scale(0.92);
+  border-color: color-mix(in srgb, var(--mood-accent) 70%, var(--accent-silver));
+  background: color-mix(in srgb, var(--mood-accent) 28%, rgba(22, 20, 26, 0.8));
+  transition-duration: 0.08s;
+}
+
 .mood-chip.is-selected {
   border-color: color-mix(in srgb, var(--mood-accent) 75%, var(--accent-silver));
   background: color-mix(in srgb, var(--mood-accent) 22%, rgba(22, 20, 26, 0.75));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mood-accent) 30%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--mood-accent) 30%, transparent),
+    0 8px 24px color-mix(in srgb, var(--mood-accent) 18%, transparent);
   transform: translateY(-2px) scale(1.03);
+}
+
+.mood-chip.is-selected:active {
+  transform: scale(0.94);
 }
 
 .mood-emoji {
   font-size: 1.55rem;
   line-height: 1;
   display: block;
-  transition: transform 0.35s cubic-bezier(0.22, 1.2, 0.36, 1);
+  transition: transform 0.4s var(--ease-out);
 }
 
 .mood-chip.is-selected .mood-emoji {
-  transform: scale(1.18);
-  animation: pop 0.45s ease;
+  transform: scale(1.16);
+  animation: pop 0.5s var(--ease-out);
 }
 
 .mood-label {
@@ -183,6 +270,11 @@
   line-height: 1.15;
   text-align: center;
   color: var(--ink-soft);
+  transition: color var(--dur-med) ease;
+}
+
+.mood-chip.is-selected .mood-label {
+  color: var(--ink);
 }
 
 .note-field {
@@ -191,6 +283,7 @@
   gap: 0.4rem;
   font-size: 0.85rem;
   color: var(--ink-soft);
+  animation: soft-in 0.45s var(--ease-out) 0.18s both;
 }
 
 .note-field textarea,
@@ -202,6 +295,10 @@
   color: var(--ink);
   padding: 0.85rem 0.95rem;
   outline: none;
+  transition:
+    border-color var(--dur-med) ease,
+    box-shadow var(--dur-med) ease,
+    background var(--dur-med) ease;
 }
 
 .note-field textarea {
@@ -212,12 +309,14 @@
 .note-field textarea:focus,
 .note-field input:focus {
   border-color: color-mix(in srgb, var(--mood-accent) 55%, var(--accent-silver));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mood-accent) 16%, transparent);
+  background: rgba(14, 12, 16, 0.85);
 }
 
 .suggestion {
   border-left: 2px solid color-mix(in srgb, var(--mood-accent) 70%, var(--accent-silver));
   padding: 0.15rem 0 0.15rem 0.9rem;
-  animation: soft-in 0.45s ease both;
+  animation: soft-in 0.45s var(--ease-out) both;
 }
 
 .suggestion-kind {
@@ -240,6 +339,7 @@
   display: flex;
   align-items: center;
   gap: 0.85rem;
+  animation: soft-in 0.45s var(--ease-out) 0.22s both;
 }
 
 .save {
@@ -256,9 +356,12 @@
   font-weight: 650;
   letter-spacing: 0.02em;
   transition:
-    transform 0.2s ease,
-    opacity 0.2s ease,
-    filter 0.2s ease;
+    transform var(--dur-fast) var(--ease-press),
+    opacity var(--dur-med) ease,
+    filter var(--dur-med) ease,
+    box-shadow var(--dur-med) ease,
+    border-color var(--dur-med) ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .save:disabled {
@@ -266,20 +369,26 @@
   cursor: not-allowed;
 }
 
+.save:not(:disabled):hover {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--mood-accent) 28%, transparent);
+}
+
 .save:not(:disabled):active {
-  transform: scale(0.98);
+  transform: scale(0.97);
+  transition-duration: 0.08s;
 }
 
 .flash {
   font-size: 0.9rem;
   color: var(--warn);
-  animation: soft-in 0.35s ease both;
+  animation: soft-in 0.4s var(--ease-out) both;
 }
 
 .history {
   padding-top: 0.5rem;
   border-top: 1px solid var(--line);
-  animation: rise 0.85s ease-out 0.12s both;
+  animation: rise 0.7s var(--ease-out) 0.14s both;
 }
 
 .history-head {
@@ -304,6 +413,12 @@
   padding: 0.35rem 0;
   text-decoration: underline;
   text-underline-offset: 0.2em;
+  transition: color var(--dur-fast) ease, opacity var(--dur-fast) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ghost:active {
+  opacity: 0.7;
 }
 
 .history-list {
@@ -313,6 +428,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+  animation: soft-in 0.4s var(--ease-out) both;
 }
 
 .history-empty {
@@ -326,7 +442,14 @@
   grid-template-columns: 2.5rem 1fr;
   gap: 0.75rem;
   padding: 0.35rem 0;
+  animation: soft-in 0.4s var(--ease-out) both;
 }
+
+.history-item:nth-child(1) { animation-delay: 0.02s; }
+.history-item:nth-child(2) { animation-delay: 0.06s; }
+.history-item:nth-child(3) { animation-delay: 0.1s; }
+.history-item:nth-child(4) { animation-delay: 0.14s; }
+.history-item:nth-child(5) { animation-delay: 0.18s; }
 
 .history-emoji {
   font-size: 1.55rem;
@@ -375,8 +498,11 @@
   padding: 1rem 1rem 1.05rem;
   background: color-mix(in srgb, rgba(18, 16, 22, 0.78) 80%, transparent);
   backdrop-filter: blur(12px);
-  animation: soft-in 0.45s ease both;
+  animation: rise 0.55s var(--ease-out) 0.04s both;
   box-shadow: inset 0 1px 0 rgba(183, 192, 200, 0.08);
+  transition:
+    border-color var(--dur-med) ease,
+    box-shadow var(--dur-med) ease;
 }
 
 .glance-card.is-compact {
@@ -418,6 +544,7 @@
   margin: 0.35rem 0 0;
   font-size: 1.8rem;
   line-height: 1;
+  transition: transform 0.4s var(--ease-out);
 }
 
 .glance-mood {
@@ -425,6 +552,7 @@
   font-family: var(--font-display);
   font-size: 1.15rem;
   font-weight: 600;
+  transition: color var(--dur-med) ease;
 }
 
 .glance-activity {
@@ -439,7 +567,7 @@
   flex-direction: column;
   gap: 0.75rem;
   padding-top: 0.25rem;
-  animation: rise 0.85s ease-out 0.1s both;
+  animation: rise 0.65s var(--ease-out) 0.1s both;
 }
 
 .pair-head h2 {
@@ -481,6 +609,16 @@
   color: var(--ink-soft);
   border-radius: 999px;
   padding: 0.55rem 0.75rem;
+  transition:
+    background var(--dur-med) ease,
+    border-color var(--dur-med) ease,
+    color var(--dur-med) ease,
+    transform var(--dur-fast) var(--ease-press);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pair-tabs button:active {
+  transform: scale(0.97);
 }
 
 .pair-tabs button.is-active {
@@ -493,6 +631,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  animation: soft-in 0.35s var(--ease-out) both;
 }
 
 .save.soft {
@@ -505,6 +644,7 @@
   margin: 0;
   color: #d4a09a;
   font-size: 0.9rem;
+  animation: soft-in 0.3s var(--ease-out) both;
 }
 
 .pair-hint,
@@ -519,6 +659,7 @@
   gap: 0.75rem;
   padding: 0.95rem 0 0.2rem;
   border-top: 1px solid var(--line);
+  animation: rise 0.65s var(--ease-out) 0.12s both;
 }
 
 .install-title {
@@ -566,7 +707,7 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -577,7 +718,7 @@
 @keyframes soft-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -585,15 +726,35 @@
   }
 }
 
+@keyframes fade-veil {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise-scale {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes pop {
   0% {
-    transform: scale(0.85);
+    transform: scale(0.88);
   }
-  60% {
-    transform: scale(1.22);
+  55% {
+    transform: scale(1.2);
   }
   100% {
-    transform: scale(1.18);
+    transform: scale(1.16);
   }
 }
 
@@ -606,13 +767,26 @@
 @media (prefers-reduced-motion: reduce) {
   .blob,
   .hero,
+  .eyebrow,
   .today,
   .history,
+  .history-list,
+  .history-item,
   .suggestion,
   .flash,
   .mood-chip,
   .mood-emoji,
-  .save {
+  .save,
+  .brand-egg,
+  .glance-card,
+  .pair-panel,
+  .pair-form,
+  .pair-error,
+  .install-card,
+  .note-field,
+  .actions,
+  .easter-overlay,
+  .easter-image {
     animation: none !important;
     transition: none !important;
   }
