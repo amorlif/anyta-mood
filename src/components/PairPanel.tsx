@@ -52,7 +52,7 @@ export function PairPanel({
     }
   }
 
-  if (session && presence) {
+  if (session) {
     return (
       <section className="pair-panel" aria-labelledby="pair-title">
         <div className="pair-head">
@@ -64,9 +64,11 @@ export function PairPanel({
           </p>
         </div>
         <p className="pair-copy">
-          {presence.partner
-            ? `${presence.partner.name} в комнате: вы видите её настроение сверху, она — ваше. Виджет на экране тоже.`
-            : 'Отправьте код второй половинке. Когда войдёт — сверху появится её настроение, а у неё — ваше.'}
+          {!presence
+            ? 'Комната создана, подтягиваем статус…'
+            : presence.partner
+              ? `${presence.partner.name} в комнате: вы видите её настроение сверху, она — ваше. Виджет на экране тоже.`
+              : 'Отправьте код второй половинке. Когда войдёт — сверху появится её настроение, а у неё — ваше.'}
         </p>
         <button type="button" className="ghost" disabled={busy} onClick={() => void onLeave()}>
           Выйти из комнаты
@@ -114,14 +116,16 @@ export function PairPanel({
       </label>
 
       <label className="note-field">
-        <span>URL сервера пары (для APK)</span>
+        <span>URL сервера пары (для APK; в вебе можно пусто)</span>
         <input
           value={apiBase}
-          onChange={(event) => setApiBase(event.target.value)}
+          onChange={(event) => setApiBase(event.target.value.trim())}
           onBlur={persistApiBase}
-          placeholder="https://your-app.example"
+          placeholder="пусто = этот сайт / локальное демо"
           inputMode="url"
           autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
         />
       </label>
 

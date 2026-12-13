@@ -186,11 +186,15 @@ function App() {
     try {
       const result = await createPair(name)
       setSession(result.session)
-      setPresence(
-        moodId
-          ? await pushPresence(result.session, { moodId, activity, note })
-          : result.presence,
-      )
+      setPresence(result.presence)
+      if (moodId) {
+        try {
+          const next = await pushPresence(result.session, { moodId, activity, note })
+          setPresence(next)
+        } catch {
+          /* room already created — mood sync can retry on poll */
+        }
+      }
     } finally {
       setPairBusy(false)
     }
@@ -203,12 +207,16 @@ function App() {
       setSession(result.session)
       setPresence(result.presence)
       if (moodId) {
-        const next = await pushPresence(result.session, {
-          moodId,
-          activity,
-          note,
-        })
-        setPresence(next)
+        try {
+          const next = await pushPresence(result.session, {
+            moodId,
+            activity,
+            note,
+          })
+          setPresence(next)
+        } catch {
+          /* joined — mood sync can retry */
+        }
       }
     } finally {
       setPairBusy(false)
