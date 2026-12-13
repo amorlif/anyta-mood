@@ -10,7 +10,9 @@
     "build": "tsc -b && vite build && node scripts/migrate.mjs",
     "lint": "oxlint",
     "preview": "vite preview --host --port 4173",
-    "start": "NODE_ENV=production node server/index.mjs"
+    "start": "NODE_ENV=production node server/index.mjs",
+    "cap:sync": "npm run build && npx cap sync android",
+    "android:apk": "npm run cap:sync && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",

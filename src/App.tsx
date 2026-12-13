@@ -6,7 +6,6 @@ import {
   MOODS,
   formatRuDate,
   getMood,
-  pickSuggestion,
   todayKey,
   type DayEntry,
   type MoodId,
@@ -22,6 +21,7 @@ import {
 } from './pairApi'
 import type { PairSession, PresenceSnapshot } from './pairTypes'
 import { getEntryForDate, loadEntries, saveEntry } from './storage'
+import { pushWidgetState } from './widgetBridge'
 import './App.css'
 
 function readGlanceFlag() {
@@ -46,11 +46,19 @@ function App() {
   const [session, setSession] = useState<PairSession | null>(() => loadSession())
   const [presence, setPresence] = useState<PresenceSnapshot | null>(null)
 
-  const suggestion = moodId ? pickSuggestion(moodId, dateKey) : null
   const activeMood = moodId ? getMood(moodId) : null
   const past = entries.filter((entry) => entry.date !== dateKey)
 
   const hydratedPair = useRef(false)
+
+  useEffect(() => {
+    void pushWidgetState({
+      meName: presence?.me.name || session?.name || 'Я',
+      meMoodId: moodId,
+      meActivity: activity || presence?.me.activity || '',
+      partner: presence?.partner ?? null,
+    })
+  }, [moodId, activity, presence, session])
 
   useEffect(() => {
     if (!session) {
@@ -97,13 +105,12 @@ function App() {
 
   function handleSave(event: FormEvent) {
     event.preventDefault()
-    if (!moodId || !suggestion) return
+    if (!moodId) return
 
     const entry: DayEntry = {
       date: dateKey,
       moodId,
       note: note.trim().slice(0, 140),
-      suggestion,
       savedAt: new Date().toISOString(),
     }
 
@@ -208,7 +215,7 @@ function App() {
       <main className="shell">
         <header className="hero">
           <p className="eyebrow">{formatRuDate(dateKey)}</p>
-          <h1 className="brand">Настроение дня</h1>
+          <h1 className="brand">{'anyta<3'}</h1>
         </header>
 
         {(session || presence) && (
@@ -269,13 +276,6 @@ function App() {
             />
           </label>
 
-          {suggestion && (
-            <aside className="suggestion" key={`${moodId}-${suggestion.kind}`}>
-              <p className="suggestion-kind">{suggestion.kindLabel}</p>
-              <p className="suggestion-text">{suggestion.text}</p>
-            </aside>
-          )}
-
           <div className="actions">
             <button type="submit" className="save" disabled={!moodId}>
               {today ? 'Обновить день' : 'Сохранить день'}
@@ -326,9 +326,6 @@ function App() {
                       <p className="history-date">{formatRuDate(entry.date)}</p>
                       <p className="history-mood">{mood.label}</p>
                       {entry.note && <p className="history-note">{entry.note}</p>}
-                      <p className="history-tip">
-                        <span>{entry.suggestion.kindLabel}:</span> {entry.suggestion.text}
-                      </p>
                     </div>
                   </li>
                 )

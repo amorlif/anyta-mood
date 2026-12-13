@@ -1,7 +1,7 @@
 {
-  "name": "Настроение дня",
-  "short_name": "Настроение",
-  "description": "Настроение, заметка, пара и взгляд «сегодня вместе»",
+  "name": "anyta<3",
+  "short_name": "anyta<3",
+  "description": "Настроение дня для двоих — anyta<3",
   "start_url": "/?view=glance",
   "scope": "/",
   "display": "standalone",
@@ -44,7 +44,7 @@
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Полное приложение",
+      "name": "Открыть anyta<3",
       "short_name": "Открыть",
       "url": "/",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]

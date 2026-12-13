@@ -1,61 +1,51 @@
-# Настроение дня
+# anyta\<3
 
-Телефонный PWA на русском: эмодзи-настроение на сегодня, «чем занят(а)», короткая заметка, мягкая подсказка (готовить / куда выйти / отдых), история дней и **комната для пары**.
+Телефонное приложение на русском (Vite + React + Capacitor): эмодзи-настроение на сегодня, «чем занят(а)», заметка, история и **комната для пары**. Android APK с настоящим home-screen **App Widget**.
 
-Стек: Vite + React + TypeScript, лёгкий Node API, Postgres (на Cursor Apps) / PGlite локально.
+Package id: `com.anyta.mood`. Display name: **anyta\<3**.
 
-## Запуск
+## Web
 
 ```bash
 npm install
-npm run dev
+npm run dev          # UI :5173 + API :8787
+npm run build && npm start   # production :8787
 ```
 
-Откроется Vite на **5173** (UI) и API на **8787**; Vite проксирует `/api` → API.
+## Android APK
 
-Production:
+Требуется JDK 17+, Android SDK, Node ≥24 (для Capacitor CLI 9).
 
 ```bash
-npm run build
-npm start
+export ANDROID_HOME=/opt/android-sdk   # или ваш SDK
+export ANDROID_SDK_ROOT=$ANDROID_HOME
+echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+
+npm run android:apk
+# APK: android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-`npm start` слушает **8787** и отдаёт `dist` + API. Для быстрой проверки только фронта: `npm run preview` (порт **4173**) — при поднятом `npm run dev:api` проксирует пару.
+### Установка на телефон
 
-## Пара (Roman + …)
+1. Скопируйте debug APK на устройство.
+2. Android → **Настройки → Безопасность** (или «Спец. возможности / Установка неизвестных приложений») → разрешите установку из источника (Файлы / Chrome / Telegram).
+3. Откройте APK → **Установить**.
+4. Долгое нажатие на рабочий стол → **Виджеты** → **anyta\<3** → добавьте виджет (настроение + пара).
 
-1. Один создаёт комнату (имя, напр. «Роман») → получает код из 6 символов.
-2. Второй входит по коду со своим именем.
-3. Каждый видит настроение и «чем занят(а)» другого (карточка «Сегодня вместе»).
-4. Обновление: при выборе настроения / blur статуса / «Сохранить день» + опрос раз в ~8 с.
+Debug APK подписан debug-ключом — для личного использования ок; для Play Store нужен release-ключ.
 
-**Синхронизация**
+### Пара в APK
 
-- Если доступен `/api/health` → Postgres (`DATABASE_URL` после publish с `cursor-app.json`) или локальный PGlite (`.pglite/`).
-- Если API нет → **локальное демо** в `localStorage` (удобно проверить UI на одном устройстве в двух вкладках).
+В блоке «Пара» укажите **URL сервера** (опубликованное приложение с API), создайте/войдите по коду. Без сервера работает локальное демо на устройстве; виджет всё равно показывает ваше настроение.
 
-**API**
+## Пара (API)
 
 - `POST /api/pair/create` `{ name }`
 - `POST /api/pair/join` `{ code, name }`
-- `GET /api/pair/presence` `Authorization: Bearer <token>`
-- `PUT /api/pair/presence` `{ moodId, activity, note }`
+- `GET|PUT /api/pair/presence` (+ Bearer token)
 - `POST /api/pair/leave`
 
-Без тяжёлой соцсети и без своего логина: секрет — код комнаты + токен участника на устройстве.
+## Что осталось
 
-## «Виджет» на Android
-
-Сейчас это **PWA + взгляд с домашнего экрана**, не системный App Widget:
-
-1. Chrome → «Добавить на главный экран» / «Установить» (нужен HTTPS или localhost).
-2. `start_url` и ярлык ведут на `/?view=glance` — компактная карточка настроений пары.
-3. В приложении есть install-prompt и карточка «Сегодня вместе».
-
-**Настоящий Android-виджет** (обновление на лаунчере без открытия приложения) — следующий шаг через **Capacitor** + плагин виджета или Trusted Web Activity; в этом релизе Capacitor не подключён. Пока приоритет — glanceable home experience в Chrome.
-
-## Что осталось на потом
-
-- Настоящий home-screen widget (Capacitor / TWA)
-- Пуш при смене настроения пары
-- Более жёсткий rate-limit на join по коду
+- Push при смене настроения пары
+- Signed release APK / Play listing

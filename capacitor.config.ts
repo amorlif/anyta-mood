@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'day.nastroenie.app',
-  appName: 'Настроение дня',
+  appId: 'com.anyta.mood',
+  appName: 'anyta<3',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

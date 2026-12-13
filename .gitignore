@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 .pglite/
+android/local.properties
+android/.gradle/
+android/app/build/
+android/build/
+android/capacitor-cordova-android-plugins/build/
+*.apk
+*.aab
+*.ap_
+*.dex
 
 # Editor directories and files
 .vscode/*

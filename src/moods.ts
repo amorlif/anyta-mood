@@ -27,7 +27,8 @@ export interface DayEntry {
   date: string
   moodId: MoodId
   note: string
-  suggestion: Suggestion
+  /** @deprecated kept optional for older localStorage rows; not shown in UI */
+  suggestion?: Suggestion
   savedAt: string
 }
 
