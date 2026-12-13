@@ -10,7 +10,6 @@
     android:paddingEnd="8dp"
     android:paddingBottom="7dp">
 
-    <!-- Brand row (no room code) -->
     <LinearLayout
         android:id="@+id/widget_header"
         android:layout_width="match_parent"
@@ -33,7 +32,6 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Couple presence: me | partner -->
     <LinearLayout
         android:id="@+id/widget_couple"
         android:layout_width="match_parent"
@@ -87,6 +85,7 @@
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
+            <!-- Tap cycles busy/занятость (no second emoji strip) -->
             <TextView
                 android:id="@+id/widget_me_activity"
                 android:layout_width="match_parent"
@@ -94,10 +93,11 @@
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="1"
-                android:text=""
+                android:paddingTop="1dp"
+                android:paddingBottom="1dp"
+                android:text="тап · занятость"
                 android:textColor="#80B7C0C8"
-                android:textSize="9sp"
-                android:visibility="gone" />
+                android:textSize="9sp" />
         </LinearLayout>
 
         <TextView
@@ -169,7 +169,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Quick mood taps -->
+    <!-- Single mood tap row only -->
     <LinearLayout
         android:id="@+id/widget_mood_row"
         android:layout_width="match_parent"

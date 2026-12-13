@@ -24,8 +24,14 @@ public class MoodWidgetProvider extends AppWidgetProvider {
       if (moodId != null && !moodId.isEmpty()) {
         MoodWidgetStore.setMyMood(context, moodId);
         refreshAll(context);
-        MoodWidgetSync.pushMoodAndRefresh(context, moodId);
+        MoodWidgetSync.pushPresenceAndRefresh(context);
       }
+      return;
+    }
+    if (MoodWidgetStore.ACTION_CYCLE_BUSY.equals(action)) {
+      MoodWidgetStore.cycleMyBusy(context);
+      refreshAll(context);
+      MoodWidgetSync.pushPresenceAndRefresh(context);
       return;
     }
     if (MoodWidgetStore.ACTION_REFRESH.equals(action)
@@ -47,7 +53,7 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     SharedPreferences prefs = MoodWidgetStore.prefs(context);
     RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.mood_widget);
 
-    String selected = prefs.getString(MoodWidgetStore.ME_MOOD_ID, "");
+    String selectedMood = prefs.getString(MoodWidgetStore.ME_MOOD_ID, "");
     String meName = prefs.getString(MoodWidgetStore.ME_NAME, "Я");
     String meMood = prefs.getString(MoodWidgetStore.ME_MOOD, "тыкни ↓");
     String meActivity = prefs.getString(MoodWidgetStore.ME_ACTIVITY, "");
@@ -60,18 +66,28 @@ public class MoodWidgetProvider extends AppWidgetProvider {
 
     views.setTextViewText(R.id.widget_me_name, emptyFallback(meName, "Я"));
     views.setTextViewText(R.id.widget_me_emoji, prefs.getString(MoodWidgetStore.ME_EMOJI, "·"));
-    views.setTextViewText(R.id.widget_me_mood, emptyFallback(normalizeBusyLabel(meMood), "тыкни ↓"));
-    setOptionalLine(views, R.id.widget_me_activity, meActivity);
+    views.setTextViewText(R.id.widget_me_mood, emptyFallback(meMood, "тыкни ↓"));
+
+    String meBusy = MoodWidgetStore.formatBusySubtitle(meActivity);
+    if (meBusy.isEmpty()) {
+      views.setTextViewText(R.id.widget_me_activity, "тап · занятость");
+      views.setTextColor(R.id.widget_me_activity, 0x668A4A54);
+    } else {
+      views.setTextViewText(R.id.widget_me_activity, meBusy);
+      views.setTextColor(R.id.widget_me_activity, 0x80B7C0C8);
+    }
+    views.setViewVisibility(R.id.widget_me_activity, View.VISIBLE);
 
     views.setTextViewText(R.id.widget_partner_name, paired ? emptyFallback(partnerName, "Пара") : "Пара");
     views.setTextViewText(
         R.id.widget_partner_emoji,
         prefs.getString(MoodWidgetStore.PARTNER_EMOJI, paired ? "♡" : "·"));
     views.setTextViewText(
-        R.id.widget_partner_mood,
-        paired ? emptyFallback(normalizeBusyLabel(partnerMood), "пока тихо") : "пока тихо");
-    if (paired) {
-      setOptionalLine(views, R.id.widget_partner_activity, partnerActivity);
+        R.id.widget_partner_mood, paired ? emptyFallback(partnerMood, "пока тихо") : "пока тихо");
+    String partnerBusy = MoodWidgetStore.formatBusySubtitle(partnerActivity);
+    if (paired && !partnerBusy.isEmpty()) {
+      views.setTextViewText(R.id.widget_partner_activity, partnerBusy);
+      views.setViewVisibility(R.id.widget_partner_activity, View.VISIBLE);
     } else {
       views.setTextViewText(R.id.widget_partner_activity, "");
       views.setViewVisibility(R.id.widget_partner_activity, View.GONE);
@@ -88,10 +104,24 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     views.setOnClickPendingIntent(R.id.widget_header, openPending);
     views.setOnClickPendingIntent(R.id.widget_couple, openPending);
 
+    // Tap activity subtitle to cycle busy — keeps 2×2 clean (no second emoji strip).
+    Intent cycleBusy = new Intent(context, MoodWidgetProvider.class);
+    cycleBusy.setAction(MoodWidgetStore.ACTION_CYCLE_BUSY);
+    cycleBusy.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
+    cycleBusy.setData(android.net.Uri.parse("anyta-mood://widget/" + appWidgetId + "/busy-cycle"));
+    PendingIntent cyclePending =
+        PendingIntent.getBroadcast(
+            context,
+            requestCode(appWidgetId, 150),
+            cycleBusy,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    views.setOnClickPendingIntent(R.id.widget_me_activity, cyclePending);
+    views.setOnClickPendingIntent(R.id.widget_me_panel, cyclePending);
+
     for (int i = 0; i < MOOD_IDS.length; i++) {
       String moodId = MOOD_IDS[i];
       int buttonId = MOOD_BUTTONS[i];
-      boolean isSelected = moodId.equals(selected);
+      boolean isSelected = moodId.equals(selectedMood);
       views.setInt(
           buttonId,
           "setBackgroundResource",
@@ -101,7 +131,6 @@ public class MoodWidgetProvider extends AppWidgetProvider {
       moodIntent.setAction(MoodWidgetStore.ACTION_SET_MOOD);
       moodIntent.putExtra(MoodWidgetStore.EXTRA_MOOD_ID, moodId);
       moodIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
-      // Unique data URI so PendingIntents for different moods/widgets do not collide.
       moodIntent.setData(
           android.net.Uri.parse("anyta-mood://widget/" + appWidgetId + "/mood/" + moodId));
       PendingIntent moodPending =
@@ -116,34 +145,10 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     appWidgetManager.updateAppWidget(appWidgetId, views);
   }
 
-  /** Gender-neutral busy label; emoji is shown in the separate emoji field (💼). */
-  private static String normalizeBusyLabel(String mood) {
-    if (mood == null) return "";
-    String trimmed = mood.trim();
-    if (trimmed.equalsIgnoreCase("Занята")
-        || trimmed.equalsIgnoreCase("Занят")
-        || trimmed.equals("💼 Занят/а")
-        || trimmed.equals("💼 Занята")) {
-      return "Занят/а";
-    }
-    return trimmed;
-  }
-
-  private static void setOptionalLine(RemoteViews views, int viewId, String value) {
-    if (value == null || value.trim().isEmpty()) {
-      views.setTextViewText(viewId, "");
-      views.setViewVisibility(viewId, View.GONE);
-    } else {
-      views.setTextViewText(viewId, value.trim());
-      views.setViewVisibility(viewId, View.VISIBLE);
-    }
-  }
-
   private static String emptyFallback(String value, String fallback) {
     return value == null || value.trim().isEmpty() ? fallback : value;
   }
 
-  /** Keep request codes unique across multiple widget instances. */
   private static int requestCode(int appWidgetId, int base) {
     return (appWidgetId * 32) + base;
   }

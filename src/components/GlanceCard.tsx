@@ -1,3 +1,4 @@
+import { formatBusySubtitle } from '../busy'
 import { getMood, type MoodId } from '../moods'
 import type { PresencePerson } from '../pairTypes'
 
@@ -38,6 +39,7 @@ function PersonGlance({
 }) {
   const mood = moodId ? getMood(moodId as MoodId) : null
   const when = relativeRu(updatedAt)
+  const busyLine = formatBusySubtitle(activity)
   return (
     <div className={`glance-person${mood ? ' has-mood' : ''}`}>
       <p className="glance-name">{label}</p>
@@ -45,9 +47,7 @@ function PersonGlance({
         {mood?.emoji ?? '♡'}
       </p>
       <p className="glance-mood">{mood?.label ?? emptyHint}</p>
-      <p className="glance-activity">
-        {activity.trim() || (mood ? '💼 чем занят/а — не указано' : '—')}
-      </p>
+      <p className="glance-activity">{busyLine || (mood ? '—' : '—')}</p>
       {when && <p className="glance-when">{when}</p>}
     </div>
   )
@@ -73,7 +73,7 @@ export function GlanceCard({
             ? `${partner.name} и вы — настроение видно обоим`
             : waiting
               ? 'Ждём статус пары'
-              : 'Короткий взгляд на настроение и «💼 чем занят/а»'}
+              : 'Настроение сверху, занятость — быстрым тапом внизу'}
         </p>
       </div>
       <div className="glance-grid">
@@ -91,7 +91,7 @@ export function GlanceCard({
           moodId={partner?.moodId ?? null}
           activity={partner?.activity ?? ''}
           updatedAt={partner?.updatedAt}
-          emptyHint={partner ? 'пока тихо' : 'пока тихо'}
+          emptyHint="пока тихо"
         />
       </div>
     </section>

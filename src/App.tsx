@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { GlanceCard } from './components/GlanceCard'
+import { BUSY_OPTIONS, matchBusy } from './busy'
 import {
   MOODS,
   formatRuDate,
@@ -17,7 +18,7 @@ import type { PairSession, PresenceSnapshot } from './pairTypes'
 import { getEntryForDate, loadEntries, saveEntry } from './storage'
 import { App as CapApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
-import { pullWidgetMood, pushWidgetState } from './widgetBridge'
+import { pullWidgetState, pushWidgetState } from './widgetBridge'
 import './App.css'
 
 function readGlanceFlag() {
@@ -85,21 +86,30 @@ function App() {
     if (!Capacitor.isNativePlatform()) return
 
     const syncFromWidget = async () => {
-      const fromWidget = await pullWidgetMood()
+      const fromWidget = await pullWidgetState()
       if (!fromWidget) return
-      const prev = moodRef.current
-      setMoodId(fromWidget)
+      const prevMood = moodRef.current
+      const prevActivity = activityRef.current
+      let changed = false
+      if (fromWidget.moodId && fromWidget.moodId !== prevMood) {
+        setMoodId(fromWidget.moodId)
+        changed = true
+      }
+      if (fromWidget.activity !== prevActivity) {
+        setActivity(fromWidget.activity)
+        changed = true
+      }
       const activeSession = sessionRef.current
-      if (activeSession && fromWidget !== prev) {
+      if (activeSession && changed) {
         try {
           const next = await pushPresence(activeSession, {
-            moodId: fromWidget,
-            activity: activityRef.current,
+            moodId: fromWidget.moodId || moodRef.current,
+            activity: fromWidget.activity || activityRef.current,
             note: noteRef.current,
           })
           setPresence(next)
         } catch {
-          /* keep local mood */
+          /* keep local */
         }
       }
     }
@@ -269,18 +279,33 @@ function App() {
             })}
           </div>
 
-          <label className="note-field">
-            <span>💼 Чем занят/а</span>
-            <input
-              value={activity}
-              onChange={(event) => setActivity(event.target.value.slice(0, 80))}
-              onBlur={() => {
-                if (session) void syncPresence(moodId, activity, note)
-              }}
-              placeholder="на работе, готовлю, гуляю…"
-              maxLength={80}
-            />
-          </label>
+          <div className="busy-block">
+            <p className="busy-label">Чем занят/а</p>
+            <div className="busy-grid" role="listbox" aria-label="Занятость">
+              {BUSY_OPTIONS.map((busy) => {
+                const selected = matchBusy(activity)?.id === busy.id
+                return (
+                  <button
+                    key={busy.id}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    className={`busy-chip${selected ? ' is-selected' : ''}`}
+                    onClick={() => {
+                      const next = selected ? '' : busy.display
+                      setActivity(next)
+                      if (session) void syncPresence(moodId, next, note)
+                    }}
+                  >
+                    <span className="busy-emoji" aria-hidden="true">
+                      {busy.emoji}
+                    </span>
+                    <span className="busy-chip-label">{busy.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
 
           <label className="note-field">
             <span>Заметка (необязательно)</span>

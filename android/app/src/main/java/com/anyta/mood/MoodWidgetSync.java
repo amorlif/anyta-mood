@@ -22,7 +22,8 @@ public final class MoodWidgetSync {
 
   private MoodWidgetSync() {}
 
-  public static void pushMoodAndRefresh(Context context, String moodId) {
+  /** Push current mood + busy/activity from widget prefs to the pair API. */
+  public static void pushPresenceAndRefresh(Context context) {
     EXEC.execute(
         () -> {
           try {
@@ -35,6 +36,7 @@ public final class MoodWidgetSync {
               return;
             }
 
+            String moodId = prefs.getString(MoodWidgetStore.ME_MOOD_ID, "");
             String activity = prefs.getString(MoodWidgetStore.ME_ACTIVITY, "");
             String note = prefs.getString(MoodWidgetStore.ME_NOTE, "");
             JSONObject body = new JSONObject();
@@ -50,6 +52,14 @@ public final class MoodWidgetSync {
           }
           MAIN.post(() -> MoodWidgetProvider.refreshAll(context));
         });
+  }
+
+  /** @deprecated use {@link #pushPresenceAndRefresh(Context)} */
+  public static void pushMoodAndRefresh(Context context, String moodId) {
+    if (moodId != null && !moodId.isEmpty()) {
+      MoodWidgetStore.setMyMood(context, moodId);
+    }
+    pushPresenceAndRefresh(context);
   }
 
   public static void refreshPresence(Context context) {

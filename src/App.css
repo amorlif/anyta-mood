@@ -277,6 +277,68 @@
   color: var(--ink);
 }
 
+.busy-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.busy-label {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.busy-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.busy-chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 0.85rem;
+  padding: 0.55rem 0.25rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--dur-fast) var(--ease-press),
+    border-color var(--dur-med) ease,
+    background var(--dur-med) ease;
+}
+
+.busy-chip:active {
+  transform: scale(0.92);
+}
+
+.busy-chip.is-selected {
+  border-color: color-mix(in srgb, var(--accent-silver) 55%, var(--mood-accent));
+  background: color-mix(in srgb, var(--accent-silver) 14%, rgba(22, 20, 26, 0.75));
+}
+
+.busy-emoji {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.busy-chip-label {
+  font-size: 0.58rem;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.busy-chip.is-selected .busy-chip-label {
+  color: var(--ink);
+}
+
 .note-field {
   display: flex;
   flex-direction: column;

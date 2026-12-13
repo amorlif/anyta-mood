@@ -6,8 +6,10 @@ import android.content.SharedPreferences;
 public final class MoodWidgetStore {
   public static final String PREFS = "mood_widget_prefs";
   public static final String ACTION_SET_MOOD = "com.anyta.mood.SET_MOOD";
+  public static final String ACTION_CYCLE_BUSY = "com.anyta.mood.CYCLE_BUSY";
   public static final String ACTION_REFRESH = "com.anyta.mood.REFRESH_PRESENCE";
   public static final String EXTRA_MOOD_ID = "moodId";
+  public static final String[] BUSY_IDS = {"work", "study", "walk", "rest"};
 
   public static final String ME_NAME = "meName";
   public static final String ME_EMOJI = "meEmoji";
@@ -40,7 +42,7 @@ public final class MoodWidgetStore {
       case "calm":
         return new String[] {"😌", "Спокойствие", "calm"};
       case "inspired":
-        return new String[] {"💼", "Занят/а", "inspired"};
+        return new String[] {"🎯", "В фокусе", "inspired"};
       case "neutral":
         return new String[] {"😐", "Нейтрально", "neutral"};
       case "tired":
@@ -65,6 +67,101 @@ public final class MoodWidgetStore {
         .putString(ME_MOOD, meta[1])
         .putString(UPDATED_AT, Long.toString(System.currentTimeMillis()))
         .apply();
+  }
+
+  /** Quick-pick busy/занятость: returns [emoji, display subtitle, id]. */
+  public static String[] busyMeta(String busyId) {
+    if (busyId == null || busyId.isEmpty()) return new String[] {"", "", ""};
+    switch (busyId) {
+      case "work":
+        return new String[] {"💼", "💼 Занят/а", "work"};
+      case "study":
+        return new String[] {"📚", "📚 учёба", "study"};
+      case "walk":
+        return new String[] {"🚶", "🚶 прогулка", "walk"};
+      case "rest":
+        return new String[] {"💤", "💤 отдых", "rest"};
+      default:
+        return new String[] {"", "", ""};
+    }
+  }
+
+  public static String formatBusySubtitle(String activity) {
+    if (activity == null) return "";
+    String raw = activity.trim();
+    if (raw.isEmpty()) return "";
+    String[] ids = {"work", "study", "walk", "rest"};
+    for (String id : ids) {
+      String[] meta = busyMeta(id);
+      if (raw.equals(meta[1]) || raw.equals(meta[0]) || raw.equalsIgnoreCase(meta[1].substring(meta[0].length()).trim())) {
+        return meta[1];
+      }
+    }
+    String lower = raw.toLowerCase();
+    if (lower.startsWith("занят") || lower.equals("💼 занят/а") || lower.equals("💼 занята")) {
+      return "💼 Занят/а";
+    }
+    if (raw.codePointCount(0, Math.min(raw.length(), 2)) > 0) {
+      int first = raw.codePointAt(0);
+      // Already starts with an emoji / symbol — keep as-is
+      if (first > 0x1F300 || raw.startsWith("💼") || raw.startsWith("📚") || raw.startsWith("🚶") || raw.startsWith("💤")) {
+        return raw;
+      }
+    }
+    return "💼 " + raw;
+  }
+
+  public static String matchBusyId(String activity) {
+    if (activity == null || activity.trim().isEmpty()) return "";
+    String raw = activity.trim();
+    String[] ids = {"work", "study", "walk", "rest"};
+    for (String id : ids) {
+      String[] meta = busyMeta(id);
+      if (raw.equals(meta[1]) || raw.equals(meta[0])) return id;
+      String label = meta[1].substring(meta[0].length()).trim();
+      if (raw.equalsIgnoreCase(label)) return id;
+    }
+    String lower = raw.toLowerCase();
+    if (lower.startsWith("занят") || lower.contains("занят")) return "work";
+    return "";
+  }
+
+  public static void setMyBusy(Context context, String busyId) {
+    String[] meta = busyMeta(busyId);
+    if (meta[1].isEmpty()) {
+      prefs(context)
+          .edit()
+          .putString(ME_ACTIVITY, "")
+          .putString(UPDATED_AT, Long.toString(System.currentTimeMillis()))
+          .apply();
+      return;
+    }
+    prefs(context)
+        .edit()
+        .putString(ME_ACTIVITY, meta[1])
+        .putString(UPDATED_AT, Long.toString(System.currentTimeMillis()))
+        .apply();
+  }
+
+  /** Cycle занятость: work → study → walk → rest → clear → work… */
+  public static void cycleMyBusy(Context context) {
+    String current = matchBusyId(prefs(context).getString(ME_ACTIVITY, ""));
+    if (current.isEmpty()) {
+      setMyBusy(context, BUSY_IDS[0]);
+      return;
+    }
+    int idx = -1;
+    for (int i = 0; i < BUSY_IDS.length; i++) {
+      if (BUSY_IDS[i].equals(current)) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx < 0 || idx >= BUSY_IDS.length - 1) {
+      setMyBusy(context, "");
+    } else {
+      setMyBusy(context, BUSY_IDS[idx + 1]);
+    }
   }
 
   public static void applyPresence(
