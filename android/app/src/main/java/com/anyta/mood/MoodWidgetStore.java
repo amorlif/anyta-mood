@@ -40,7 +40,7 @@ public final class MoodWidgetStore {
       case "calm":
         return new String[] {"😌", "Спокойствие", "calm"};
       case "inspired":
-        return new String[] {"💼", "Занят", "inspired"};
+        return new String[] {"💼", "Занят/а", "inspired"};
       case "neutral":
         return new String[] {"😐", "Нейтрально", "neutral"};
       case "tired":
