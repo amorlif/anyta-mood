@@ -26,15 +26,20 @@ html,
 body,
 #root {
   min-height: 100%;
+  min-height: 100dvh;
+  background: var(--bg-deep);
+  color: var(--ink);
 }
 
 body {
   margin: 0;
   font-family: var(--font-body);
-  color: var(--ink);
-  background: var(--bg-deep);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+#root {
+  isolation: isolate;
 }
 
 button,

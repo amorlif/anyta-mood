@@ -2,6 +2,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  // Relative asset URLs are safer inside Capacitor's https://localhost WebView.
+  base: './',
   plugins: [react()],
   server: {
     host: true,
