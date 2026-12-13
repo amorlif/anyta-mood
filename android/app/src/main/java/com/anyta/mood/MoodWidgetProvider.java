@@ -55,18 +55,26 @@ public class MoodWidgetProvider extends AppWidgetProvider {
 
     String selectedMood = prefs.getString(MoodWidgetStore.ME_MOOD_ID, "");
     String meName = prefs.getString(MoodWidgetStore.ME_NAME, "Я");
-    String meMood = prefs.getString(MoodWidgetStore.ME_MOOD, "тыкни ↓");
     String meActivity = prefs.getString(MoodWidgetStore.ME_ACTIVITY, "");
     String partnerName = prefs.getString(MoodWidgetStore.PARTNER_NAME, "Пара");
-    String partnerMood = prefs.getString(MoodWidgetStore.PARTNER_MOOD, "ждёт");
+    String partnerMoodId = prefs.getString(MoodWidgetStore.PARTNER_MOOD_ID, "");
     String partnerActivity = prefs.getString(MoodWidgetStore.PARTNER_ACTIVITY, "");
     boolean paired = prefs.getBoolean(MoodWidgetStore.PAIRED, false);
 
     views.setTextViewText(R.id.widget_title, context.getString(R.string.widget_title));
-
     views.setTextViewText(R.id.widget_me_name, emptyFallback(meName, "Я"));
-    views.setTextViewText(R.id.widget_me_emoji, prefs.getString(MoodWidgetStore.ME_EMOJI, "·"));
-    views.setTextViewText(R.id.widget_me_mood, emptyFallback(meMood, "тыкни ↓"));
+
+    // Mood from selected id (source of truth) — avoid stale · / «тыкни ↓»
+    if (selectedMood != null && !selectedMood.isEmpty()) {
+      String[] meta = MoodWidgetStore.moodMeta(selectedMood);
+      views.setTextViewText(R.id.widget_me_emoji, meta[0]);
+      views.setTextViewText(R.id.widget_me_mood, meta[1]);
+      views.setViewVisibility(R.id.widget_me_emoji, View.VISIBLE);
+    } else {
+      views.setTextViewText(R.id.widget_me_emoji, "");
+      views.setViewVisibility(R.id.widget_me_emoji, View.GONE);
+      views.setTextViewText(R.id.widget_me_mood, "настроение ↓");
+    }
 
     String meBusy = MoodWidgetStore.formatBusySubtitle(meActivity);
     boolean meBusyActive = !meBusy.isEmpty();
@@ -74,23 +82,38 @@ public class MoodWidgetProvider extends AppWidgetProvider {
         R.id.widget_me_panel,
         "setBackgroundResource",
         meBusyActive ? R.drawable.mood_widget_panel_lit : R.drawable.mood_widget_panel);
+    views.setInt(
+        R.id.widget_me_activity,
+        "setBackgroundResource",
+        meBusyActive ? R.drawable.mood_widget_busy_chip_active : R.drawable.mood_widget_busy_chip);
     if (meBusyActive) {
       views.setTextViewText(R.id.widget_me_activity, meBusy);
-      views.setTextColor(R.id.widget_me_activity, 0xB3B7C0C8);
+      views.setTextColor(R.id.widget_me_activity, 0xCCB7C0C8);
     } else {
       views.setTextViewText(R.id.widget_me_activity, "тап · занятость");
-      views.setTextColor(R.id.widget_me_activity, 0x668A4A54);
+      views.setTextColor(R.id.widget_me_activity, 0x998A4A54);
     }
     views.setViewVisibility(R.id.widget_me_activity, View.VISIBLE);
-    // Re-bind pulse drawable so launchers that auto-start AnimationDrawable refresh it.
     views.setImageViewResource(R.id.widget_heart_pulse, R.drawable.mood_widget_heart_pulse);
 
     views.setTextViewText(R.id.widget_partner_name, paired ? emptyFallback(partnerName, "Пара") : "Пара");
-    views.setTextViewText(
-        R.id.widget_partner_emoji,
-        prefs.getString(MoodWidgetStore.PARTNER_EMOJI, paired ? "♡" : "·"));
-    views.setTextViewText(
-        R.id.widget_partner_mood, paired ? emptyFallback(partnerMood, "пока тихо") : "пока тихо");
+    if (paired && partnerMoodId != null && !partnerMoodId.isEmpty()) {
+      String[] pMeta = MoodWidgetStore.moodMeta(partnerMoodId);
+      views.setTextViewText(R.id.widget_partner_emoji, pMeta[0]);
+      views.setTextViewText(R.id.widget_partner_mood, pMeta[1]);
+      views.setViewVisibility(R.id.widget_partner_emoji, View.VISIBLE);
+    } else if (paired) {
+      views.setTextViewText(R.id.widget_partner_emoji, "♡");
+      views.setViewVisibility(R.id.widget_partner_emoji, View.VISIBLE);
+      String partnerMood = prefs.getString(MoodWidgetStore.PARTNER_MOOD, "");
+      views.setTextViewText(
+          R.id.widget_partner_mood, emptyFallback(partnerMood, "пока тихо"));
+    } else {
+      views.setTextViewText(R.id.widget_partner_emoji, "");
+      views.setViewVisibility(R.id.widget_partner_emoji, View.GONE);
+      views.setTextViewText(R.id.widget_partner_mood, "пара");
+    }
+
     String partnerBusy = MoodWidgetStore.formatBusySubtitle(partnerActivity);
     boolean partnerBusyActive = paired && !partnerBusy.isEmpty();
     views.setInt(
@@ -99,6 +122,10 @@ public class MoodWidgetProvider extends AppWidgetProvider {
         partnerBusyActive ? R.drawable.mood_widget_panel_lit : R.drawable.mood_widget_panel);
     if (partnerBusyActive) {
       views.setTextViewText(R.id.widget_partner_activity, partnerBusy);
+      views.setInt(
+          R.id.widget_partner_activity,
+          "setBackgroundResource",
+          R.drawable.mood_widget_busy_chip_active);
       views.setViewVisibility(R.id.widget_partner_activity, View.VISIBLE);
     } else {
       views.setTextViewText(R.id.widget_partner_activity, "");
@@ -113,10 +140,9 @@ public class MoodWidgetProvider extends AppWidgetProvider {
             requestCode(appWidgetId, 100),
             openApp,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    views.setOnClickPendingIntent(R.id.widget_header, openPending);
-    views.setOnClickPendingIntent(R.id.widget_couple, openPending);
+    views.setOnClickPendingIntent(R.id.widget_title, openPending);
+    views.setOnClickPendingIntent(R.id.widget_partner_panel, openPending);
 
-    // Tap activity subtitle to cycle busy — keeps 2×2 clean (no second emoji strip).
     Intent cycleBusy = new Intent(context, MoodWidgetProvider.class);
     cycleBusy.setAction(MoodWidgetStore.ACTION_CYCLE_BUSY);
     cycleBusy.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
@@ -127,8 +153,8 @@ public class MoodWidgetProvider extends AppWidgetProvider {
             requestCode(appWidgetId, 150),
             cycleBusy,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    // Large busy chip is the dedicated hit target
     views.setOnClickPendingIntent(R.id.widget_me_activity, cyclePending);
-    views.setOnClickPendingIntent(R.id.widget_me_panel, cyclePending);
 
     for (int i = 0; i < MOOD_IDS.length; i++) {
       String moodId = MOOD_IDS[i];
