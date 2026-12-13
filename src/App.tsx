@@ -66,22 +66,49 @@ function App() {
   const past = entries.filter((entry) => entry.date !== dateKey)
 
   const hydratedPair = useRef(false)
+  const sessionRef = useRef(session)
+  const activityRef = useRef(activity)
+  const noteRef = useRef(note)
+  const moodRef = useRef(moodId)
+  sessionRef.current = session
+  activityRef.current = activity
+  noteRef.current = note
+  moodRef.current = moodId
 
   useEffect(() => {
     void pushWidgetState({
       meName: presence?.me.name || session?.name || 'Я',
       meMoodId: moodId,
       meActivity: activity || presence?.me.activity || '',
+      meNote: note || presence?.me.note || '',
       partner: presence?.partner ?? null,
+      paired: Boolean(session),
+      roomCode: session?.code || presence?.code || '',
+      token: session?.sync === 'server' ? session.token : '',
     })
-  }, [moodId, activity, presence, session])
+  }, [moodId, activity, note, presence, session])
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return
 
     const syncFromWidget = async () => {
       const fromWidget = await pullWidgetMood()
-      if (fromWidget) setMoodId(fromWidget)
+      if (!fromWidget) return
+      const prev = moodRef.current
+      setMoodId(fromWidget)
+      const activeSession = sessionRef.current
+      if (activeSession && fromWidget !== prev) {
+        try {
+          const next = await pushPresence(activeSession, {
+            moodId: fromWidget,
+            activity: activityRef.current,
+            note: noteRef.current,
+          })
+          setPresence(next)
+        } catch {
+          /* keep local mood */
+        }
+      }
     }
 
     void syncFromWidget()
@@ -115,7 +142,7 @@ function App() {
       }
     }
     void refresh()
-    const timer = window.setInterval(() => void refresh(), 8000)
+    const timer = window.setInterval(() => void refresh(), 4000)
     return () => {
       cancelled = true
       window.clearInterval(timer)
@@ -150,12 +177,6 @@ function App() {
 
     setEntries(saveEntry(entry))
     void syncPresence(moodId, activity, note)
-    void pushWidgetState({
-      meName: presence?.me.name || session?.name || 'Я',
-      meMoodId: moodId,
-      meActivity: activity,
-      partner: presence?.partner ?? null,
-    })
     setSavedFlash(true)
     window.setTimeout(() => setSavedFlash(false), 1600)
   }
@@ -226,6 +247,8 @@ function App() {
             meMoodId={moodId}
             meActivity={activity || presence?.me.activity || ''}
             partner={presence?.partner ?? null}
+            waiting={Boolean(session) && !presence?.partner}
+            roomCode={session?.code || presence?.code}
           />
           <a className="ghost open-full" href="/">
             Открыть полное приложение
@@ -274,6 +297,8 @@ function App() {
             meMoodId={moodId}
             meActivity={activity || presence?.me.activity || ''}
             partner={presence?.partner ?? null}
+            waiting={Boolean(session) && !presence?.partner}
+            roomCode={session?.code || presence?.code}
           />
         )}
 

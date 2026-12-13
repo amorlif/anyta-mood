@@ -494,15 +494,20 @@
 
 .glance-card {
   border: 1px solid var(--line);
-  border-radius: 1rem;
-  padding: 1rem 1rem 1.05rem;
-  background: color-mix(in srgb, rgba(18, 16, 22, 0.78) 80%, transparent);
+  border-radius: 1.1rem;
+  padding: 1.05rem 1rem 1.15rem;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--mood-accent) 12%, transparent), transparent 55%),
+    color-mix(in srgb, rgba(18, 16, 22, 0.82) 85%, transparent);
   backdrop-filter: blur(12px);
   animation: rise 0.55s var(--ease-out) 0.04s both;
-  box-shadow: inset 0 1px 0 rgba(183, 192, 200, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(183, 192, 200, 0.1),
+    0 10px 28px rgba(0, 0, 0, 0.22);
   transition:
     border-color var(--dur-med) ease,
-    box-shadow var(--dur-med) ease;
+    box-shadow var(--dur-med) ease,
+    background var(--dur-slow) ease;
 }
 
 .glance-card.is-compact {
@@ -512,54 +517,91 @@
 .glance-head h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   font-weight: 600;
 }
 
 .glance-head p {
-  margin: 0.3rem 0 0.85rem;
+  margin: 0.3rem 0 0.95rem;
   color: var(--ink-mute);
   font-size: 0.86rem;
+  line-height: 1.4;
 }
 
 .glance-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.55rem;
+  align-items: stretch;
+}
+
+.glance-heart {
+  align-self: center;
+  color: color-mix(in srgb, var(--mood-accent) 80%, var(--accent-silver));
+  font-size: 1rem;
+  opacity: 0.85;
+  padding: 0 0.15rem;
+  animation: soft-in 0.6s var(--ease-out) both;
 }
 
 .glance-person {
   min-width: 0;
+  padding: 0.75rem 0.65rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--line);
+  background: rgba(10, 9, 12, 0.35);
+  text-align: center;
+  transition:
+    border-color var(--dur-med) ease,
+    background var(--dur-med) ease,
+    transform var(--dur-med) var(--ease-out);
+}
+
+.glance-person.has-mood {
+  border-color: color-mix(in srgb, var(--mood-accent) 40%, var(--line));
+  background: color-mix(in srgb, var(--mood-accent) 10%, rgba(10, 9, 12, 0.4));
 }
 
 .glance-name {
   margin: 0;
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-silver);
 }
 
 .glance-emoji {
-  margin: 0.35rem 0 0;
-  font-size: 1.8rem;
+  margin: 0.4rem 0 0;
+  font-size: 2rem;
   line-height: 1;
   transition: transform 0.4s var(--ease-out);
 }
 
+.glance-person.has-mood .glance-emoji {
+  transform: scale(1.06);
+}
+
 .glance-mood {
-  margin: 0.25rem 0 0;
+  margin: 0.3rem 0 0;
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 600;
   transition: color var(--dur-med) ease;
 }
 
 .glance-activity {
-  margin: 0.25rem 0 0;
+  margin: 0.3rem 0 0;
   color: var(--ink-soft);
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   line-height: 1.35;
+  min-height: 1.2em;
+}
+
+.glance-when {
+  margin: 0.35rem 0 0;
+  color: var(--ink-mute);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
 }
 
 .pair-panel {

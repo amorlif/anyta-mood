@@ -10,24 +10,26 @@ import android.content.SharedPreferences;
 import android.widget.RemoteViews;
 
 public class MoodWidgetProvider extends AppWidgetProvider {
-  // Compact 2×2 home widget: four big mood taps
   private static final String[] MOOD_IDS = {"joy", "calm", "tired", "sad"};
   private static final int[] MOOD_BUTTONS = {
     R.id.mood_btn_joy, R.id.mood_btn_calm, R.id.mood_btn_tired, R.id.mood_btn_sad
   };
-  private static final int[] MOOD_LABELS = {
-    R.id.mood_label_joy, R.id.mood_label_calm, R.id.mood_label_tired, R.id.mood_label_sad
-  };
 
   @Override
   public void onReceive(Context context, Intent intent) {
-    if (MoodWidgetStore.ACTION_SET_MOOD.equals(intent.getAction())) {
+    String action = intent.getAction();
+    if (MoodWidgetStore.ACTION_SET_MOOD.equals(action)) {
       String moodId = intent.getStringExtra(MoodWidgetStore.EXTRA_MOOD_ID);
       if (moodId != null && !moodId.isEmpty()) {
         MoodWidgetStore.setMyMood(context, moodId);
         refreshAll(context);
+        MoodWidgetSync.pushMoodAndRefresh(context, moodId);
       }
       return;
+    }
+    if (MoodWidgetStore.ACTION_REFRESH.equals(action)
+        || AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(action)) {
+      MoodWidgetSync.refreshPresence(context);
     }
     super.onReceive(context, intent);
   }
@@ -37,6 +39,7 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     for (int appWidgetId : appWidgetIds) {
       updateAppWidget(context, appWidgetManager, appWidgetId);
     }
+    MoodWidgetSync.refreshPresence(context);
   }
 
   static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
@@ -44,20 +47,42 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.mood_widget);
 
     String selected = prefs.getString(MoodWidgetStore.ME_MOOD_ID, "");
-    String meMood = prefs.getString(MoodWidgetStore.ME_MOOD, "");
+    String meName = prefs.getString(MoodWidgetStore.ME_NAME, "Я");
+    String meMood = prefs.getString(MoodWidgetStore.ME_MOOD, "тыкни ↓");
     String meActivity = prefs.getString(MoodWidgetStore.ME_ACTIVITY, "");
-    String partnerName = prefs.getString(MoodWidgetStore.PARTNER_NAME, "");
-    String partnerMood = prefs.getString(MoodWidgetStore.PARTNER_MOOD, "");
+    String partnerName = prefs.getString(MoodWidgetStore.PARTNER_NAME, "Пара");
+    String partnerMood = prefs.getString(MoodWidgetStore.PARTNER_MOOD, "ждёт");
+    String partnerActivity = prefs.getString(MoodWidgetStore.PARTNER_ACTIVITY, "");
+    String roomCode = prefs.getString(MoodWidgetStore.ROOM_CODE, "");
     boolean paired = prefs.getBoolean(MoodWidgetStore.PAIRED, false);
 
     views.setTextViewText(R.id.widget_title, "anyta<3");
-    views.setTextViewText(R.id.widget_status, buildStatus(meMood, meActivity, paired, partnerName, partnerMood));
+    if (roomCode != null && !roomCode.isEmpty()) {
+      views.setTextViewText(R.id.widget_code, roomCode);
+      views.setViewVisibility(R.id.widget_code, android.view.View.VISIBLE);
+    } else {
+      views.setTextViewText(R.id.widget_code, "");
+      views.setViewVisibility(R.id.widget_code, android.view.View.GONE);
+    }
+
+    views.setTextViewText(R.id.widget_me_name, meName);
     views.setTextViewText(R.id.widget_me_emoji, prefs.getString(MoodWidgetStore.ME_EMOJI, "·"));
-    views.setTextViewText(R.id.widget_me_mood, meMood.isEmpty() ? "тыкни настроение" : meMood);
+    views.setTextViewText(R.id.widget_me_mood, meMood.isEmpty() ? "тыкни ↓" : meMood);
     views.setTextViewText(
-        R.id.widget_partner_emoji, prefs.getString(MoodWidgetStore.PARTNER_EMOJI, paired ? "♡" : "·"));
+        R.id.widget_me_activity, meActivity == null || meActivity.isEmpty() ? " " : meActivity);
+
+    views.setTextViewText(R.id.widget_partner_name, paired ? partnerName : "Пара");
     views.setTextViewText(
-        R.id.widget_partner_mood, partnerMood.isEmpty() ? "пара" : partnerMood);
+        R.id.widget_partner_emoji,
+        prefs.getString(MoodWidgetStore.PARTNER_EMOJI, paired ? "♡" : "·"));
+    views.setTextViewText(
+        R.id.widget_partner_mood,
+        paired ? (partnerMood.isEmpty() ? "пока тихо" : partnerMood) : "ждёт кода");
+    views.setTextViewText(
+        R.id.widget_partner_activity,
+        paired
+            ? (partnerActivity == null || partnerActivity.isEmpty() ? " " : partnerActivity)
+            : "открой приложение");
 
     Intent openApp = new Intent(context, MainActivity.class);
     openApp.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -68,6 +93,7 @@ public class MoodWidgetProvider extends AppWidgetProvider {
             openApp,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     views.setOnClickPendingIntent(R.id.widget_header, openPending);
+    views.setOnClickPendingIntent(R.id.widget_couple, openPending);
 
     for (int i = 0; i < MOOD_IDS.length; i++) {
       String moodId = MOOD_IDS[i];
@@ -77,8 +103,6 @@ public class MoodWidgetProvider extends AppWidgetProvider {
           buttonId,
           "setBackgroundResource",
           isSelected ? R.drawable.mood_widget_btn_selected : R.drawable.mood_widget_btn);
-      views.setTextColor(
-          MOOD_LABELS[i], isSelected ? 0xFFE8E6E3 : 0xB8B7C0C8);
 
       Intent moodIntent = new Intent(context, MoodWidgetProvider.class);
       moodIntent.setAction(MoodWidgetStore.ACTION_SET_MOOD);
@@ -94,25 +118,6 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     }
 
     appWidgetManager.updateAppWidget(appWidgetId, views);
-  }
-
-  private static String buildStatus(
-      String meMood, String meActivity, boolean paired, String partnerName, String partnerMood) {
-    if (meMood == null || meMood.isEmpty()) {
-      return "тыкни настроение";
-    }
-    StringBuilder status = new StringBuilder(meMood);
-    if (meActivity != null && !meActivity.trim().isEmpty()) {
-      status.append(" · ").append(meActivity.trim());
-    }
-    if (paired && partnerName != null && !partnerName.isEmpty()) {
-      status.append(" · ");
-      status.append(partnerName);
-      if (partnerMood != null && !partnerMood.isEmpty() && !"пара".equals(partnerMood)) {
-        status.append(" ").append(partnerMood.toLowerCase());
-      }
-    }
-    return status.toString();
   }
 
   public static void refreshAll(Context context) {
