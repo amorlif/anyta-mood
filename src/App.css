@@ -301,12 +301,12 @@
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--ink);
-  border-radius: 0.85rem;
-  padding: 0.55rem 0.25rem 0.45rem;
+  border-radius: 0.95rem;
+  padding: 0.68rem 0.3rem 0.55rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.28rem;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   animation: rise 0.48s var(--ease-out) both;
@@ -338,12 +338,12 @@
 }
 
 .busy-emoji {
-  font-size: 1.35rem;
+  font-size: 1.55rem;
   line-height: 1;
 }
 
 .busy-chip-label {
-  font-size: 0.58rem;
+  font-size: 0.68rem;
   line-height: 1.1;
   text-align: center;
   color: var(--ink-soft);

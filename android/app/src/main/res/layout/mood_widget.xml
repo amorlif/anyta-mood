@@ -43,7 +43,7 @@
             android:paddingStart="6dp"
             android:paddingTop="6dp"
             android:paddingEnd="6dp"
-            android:paddingBottom="6dp">
+            android:paddingBottom="4dp">
 
             <TextView
                 android:id="@+id/widget_me_name"
@@ -76,21 +76,22 @@
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <!-- Large busy hit target — tap cycles занятость -->
+            <!-- Slight nudge down; larger chip + type/emoji (do not shrink) -->
             <TextView
                 android:id="@+id/widget_me_activity"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginTop="6dp"
+                android:layout_height="46dp"
+                android:layout_marginTop="10dp"
                 android:background="@drawable/mood_widget_busy_chip"
                 android:ellipsize="end"
                 android:gravity="center"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
                 android:text="тап · занятость"
                 android:textColor="#A08A4A54"
-                android:textSize="12sp" />
+                android:textSize="16sp" />
         </LinearLayout>
 
         <FrameLayout
@@ -130,7 +131,7 @@
             android:paddingStart="6dp"
             android:paddingTop="6dp"
             android:paddingEnd="6dp"
-            android:paddingBottom="6dp">
+            android:paddingBottom="4dp">
 
             <TextView
                 android:id="@+id/widget_partner_name"
@@ -166,17 +167,18 @@
             <TextView
                 android:id="@+id/widget_partner_activity"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginTop="6dp"
+                android:layout_height="46dp"
+                android:layout_marginTop="10dp"
                 android:background="@drawable/mood_widget_busy_chip"
                 android:ellipsize="end"
                 android:gravity="center"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
                 android:text=""
                 android:textColor="#80B7C0C8"
-                android:textSize="12sp"
+                android:textSize="16sp"
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
