@@ -36,21 +36,21 @@ public final class MoodWidgetStore {
     if (moodId == null || moodId.isEmpty()) return new String[] {"·", "пока тихо", ""};
     switch (moodId) {
       case "joy":
-        return new String[] {"😊", "Радость", "joy"};
+        return new String[] {"😊", "Рад/а", "joy"};
       case "calm":
-        return new String[] {"😌", "Спокойствие", "calm"};
+        return new String[] {"😌", "Спокойно", "calm"};
       case "inspired":
         return new String[] {"💼", "Занят/а", "inspired"};
       case "neutral":
         return new String[] {"😐", "Нейтрально", "neutral"};
       case "tired":
-        return new String[] {"😴", "Усталость", "tired"};
+        return new String[] {"😴", "Устал/а", "tired"};
       case "sad":
-        return new String[] {"😔", "Грусть", "sad"};
+        return new String[] {"😔", "Грустно", "sad"};
       case "anxious":
-        return new String[] {"😰", "Тревога", "anxious"};
+        return new String[] {"😰", "Тревожно", "anxious"};
       case "irritated":
-        return new String[] {"😤", "Раздражение", "irritated"};
+        return new String[] {"😤", "Раздражён/а", "irritated"};
       default:
         return new String[] {"·", "пока тихо", ""};
     }
