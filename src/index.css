@@ -1,16 +1,17 @@
 :root {
   color-scheme: dark;
-  --bg-deep: #062826;
-  --bg-mid: #0c3d3a;
-  --ink: #eef6f3;
-  --ink-soft: rgba(238, 246, 243, 0.72);
-  --ink-mute: rgba(238, 246, 243, 0.48);
-  --line: rgba(238, 246, 243, 0.14);
-  --panel: rgba(8, 42, 40, 0.42);
-  --accent: #7ec8b8;
-  --warn: #f0c35a;
-  --font-display: 'Unbounded', 'Trebuchet MS', sans-serif;
-  --font-body: 'Manrope', 'Segoe UI', sans-serif;
+  --bg-deep: #0c0b0e;
+  --bg-mid: #16141a;
+  --ink: #e8e6e3;
+  --ink-soft: rgba(232, 230, 227, 0.74);
+  --ink-mute: rgba(232, 230, 227, 0.46);
+  --line: rgba(197, 205, 212, 0.16);
+  --panel: rgba(22, 20, 26, 0.62);
+  --accent: #8a4a54;
+  --accent-silver: #b7c0c8;
+  --warn: #c9b29a;
+  --font-display: 'Cormorant Garamond', 'Palatino Linotype', serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -37,7 +38,8 @@ body {
 }
 
 button,
-textarea {
+textarea,
+input {
   font: inherit;
 }
 

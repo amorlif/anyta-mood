@@ -164,12 +164,13 @@ function App() {
     return (
       <div
         className="app glance-only"
-        style={{ '--mood-accent': activeMood?.accent ?? '#7ec8b8' } as CSSProperties}
+        style={{ '--mood-accent': activeMood?.accent ?? '#8a4a54' } as CSSProperties}
       >
         <div className="atmosphere" aria-hidden="true">
           <span className="blob blob-a" />
           <span className="blob blob-b" />
           <span className="grain" />
+          <span className="fog" />
         </div>
         <main className="shell">
           <GlanceCard
@@ -192,7 +193,7 @@ function App() {
       className="app"
       style={
         {
-          '--mood-accent': activeMood?.accent ?? '#7ec8b8',
+          '--mood-accent': activeMood?.accent ?? '#8a4a54',
         } as CSSProperties
       }
     >
@@ -201,15 +202,13 @@ function App() {
         <span className="blob blob-b" />
         <span className="blob blob-c" />
         <span className="grain" />
+        <span className="fog" />
       </div>
 
       <main className="shell">
         <header className="hero">
           <p className="eyebrow">{formatRuDate(dateKey)}</p>
           <h1 className="brand">Настроение дня</h1>
-          <p className="lede">
-            Одно эмодзи на сегодня, короткая заметка и мягкая подсказка — можно делиться с парой.
-          </p>
         </header>
 
         {(session || presence) && (
@@ -339,9 +338,8 @@ function App() {
         </section>
 
         <p className="install-hint">
-          Виджет-режим: добавьте на главный экран или откройте{' '}
-          <a href="/?view=glance">/?view=glance</a>. Настоящий системный виджет Android — через
-          Capacitor позже (README).
+          Android: установите APK и добавьте виджет «Настроение дня» на домашний экран. В браузере
+          также есть взгляд <a href="/?view=glance">/?view=glance</a>.
         </p>
       </main>
     </div>

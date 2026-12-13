@@ -1,3 +1,4 @@
+import { apiUrl } from './apiBase'
 import type { MoodId } from './moods'
 import {
   localCreate,
@@ -27,7 +28,7 @@ export function saveSession(session: PairSession | null) {
 
 async function apiAvailable(): Promise<boolean> {
   try {
-    const res = await fetch('/api/health', { cache: 'no-store' })
+    const res = await fetch(apiUrl('/api/health'), { cache: 'no-store' })
     return res.ok
   } catch {
     return false
@@ -35,7 +36,7 @@ async function apiAvailable(): Promise<boolean> {
 }
 
 async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     ...init,
     headers: {
       'content-type': 'application/json',
@@ -118,7 +119,6 @@ export async function fetchPresence(session: PairSession): Promise<PresenceSnaps
       headers: { authorization: `Bearer ${session.token}` },
     })
   }
-  // API went away — fall back only for local-demo sessions
   throw new Error('offline')
 }
 
@@ -153,6 +153,6 @@ export function pairErrorMessage(error: unknown): string {
   if (code === 'not_found') return 'Комната с таким кодом не найдена'
   if (code === 'full') return 'В комнате уже двое'
   if (code === 'unauthorized') return 'Сессия пары устарела — создайте или войдите снова'
-  if (code === 'offline') return 'Сервер пары недоступен'
+  if (code === 'offline') return 'Сервер пары недоступен — укажите URL API или используйте демо'
   return 'Не получилось — попробуйте ещё раз'
 }

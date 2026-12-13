@@ -13,6 +13,11 @@
     "start": "NODE_ENV=production node server/index.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/preferences": "^9.0.2",
     "@electric-sql/pglite": "^0.3.14",
     "pg": "^8.16.3",
     "react": "^19.3.1",

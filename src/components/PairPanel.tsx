@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { loadApiBase, saveApiBase } from '../apiBase'
 import { pairErrorMessage } from '../pairApi'
 import type { PairSession, PresenceSnapshot } from '../pairTypes'
 
@@ -21,12 +22,18 @@ export function PairPanel({
 }: PairPanelProps) {
   const [name, setName] = useState(session?.name || 'Роман')
   const [code, setCode] = useState('')
+  const [apiBase, setApiBase] = useState(() => loadApiBase())
   const [error, setError] = useState('')
   const [mode, setMode] = useState<'create' | 'join'>('create')
+
+  function persistApiBase() {
+    saveApiBase(apiBase)
+  }
 
   async function handleCreate(event: FormEvent) {
     event.preventDefault()
     setError('')
+    persistApiBase()
     try {
       await onCreate(name)
     } catch (err) {
@@ -37,6 +44,7 @@ export function PairPanel({
   async function handleJoin(event: FormEvent) {
     event.preventDefault()
     setError('')
+    persistApiBase()
     try {
       await onJoin(code, name)
     } catch (err) {
@@ -102,6 +110,18 @@ export function PairPanel({
           onChange={(event) => setName(event.target.value.slice(0, 32))}
           maxLength={32}
           placeholder="Роман"
+        />
+      </label>
+
+      <label className="note-field">
+        <span>URL сервера пары (для APK)</span>
+        <input
+          value={apiBase}
+          onChange={(event) => setApiBase(event.target.value)}
+          onBlur={persistApiBase}
+          placeholder="https://your-app.example"
+          inputMode="url"
+          autoCapitalize="off"
         />
       </label>
 
