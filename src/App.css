@@ -6,10 +6,10 @@
   --dur-med: 0.32s;
   --dur-slow: 0.55s;
   position: relative;
+  min-height: 100vh;
   min-height: 100dvh;
   overflow-x: hidden;
   isolation: isolate;
-  transition: --mood-accent 0.45s var(--ease-out);
 }
 
 .atmosphere {
@@ -726,6 +726,7 @@
 }
 
 .glance-only .shell {
+  min-height: 100vh;
   min-height: 100dvh;
   justify-content: center;
 }
