@@ -121,7 +121,7 @@ export function PairPanel({
           value={apiBase}
           onChange={(event) => setApiBase(event.target.value.trim())}
           onBlur={persistApiBase}
-          placeholder="пусто = этот сайт / локальное демо"
+          placeholder="https://anyta-mood.apps.grok.bot"
           inputMode="url"
           autoCapitalize="off"
           autoCorrect="off"

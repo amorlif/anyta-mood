@@ -78,40 +78,35 @@ export async function createPair(name: string): Promise<{
   session: PairSession
   presence: PresenceSnapshot
 }> {
-  if (await apiAvailable()) {
-    try {
-      const created = await apiJson<{
-        code: string
-        memberId: string
-        token: string
-        name: string
-        sync: 'server'
-      }>('/api/pair/create', {
-        method: 'POST',
-        body: JSON.stringify({ name }),
-      })
-      const session: PairSession = {
-        code: created.code,
-        memberId: created.memberId,
-        token: created.token,
-        name: created.name,
-        sync: 'server',
-      }
-      saveSession(session)
-      const presence = await apiJson<PresenceSnapshot>('/api/pair/presence', {
-        headers: { authorization: `Bearer ${session.token}` },
-      })
-      return { session, presence }
-    } catch (error) {
-      // Fall through to local demo so the UI never soft-locks.
-      if (error instanceof Error && (error.message === 'timeout' || error.message.startsWith('http_'))) {
-        /* use local */
-      } else if (!(error instanceof Error && ['not_found', 'full', 'unauthorized'].includes(error.message))) {
-        /* use local */
-      } else {
-        throw error
-      }
+  const preferServer = Boolean(loadApiBase()) || canUseRemoteApi()
+  if (preferServer && (await apiAvailable())) {
+    const created = await apiJson<{
+      code: string
+      memberId: string
+      token: string
+      name: string
+      sync: 'server'
+    }>('/api/pair/create', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    })
+    const session: PairSession = {
+      code: created.code,
+      memberId: created.memberId,
+      token: created.token,
+      name: created.name,
+      sync: 'server',
     }
+    saveSession(session)
+    const presence = await apiJson<PresenceSnapshot>('/api/pair/presence', {
+      headers: { authorization: `Bearer ${session.token}` },
+    })
+    return { session, presence }
+  }
+
+  // If the user pointed at a server URL, do not invent a fake local room code.
+  if (loadApiBase()) {
+    throw new Error('offline')
   }
 
   const local = localCreate(name)
@@ -123,36 +118,34 @@ export async function joinPair(
   code: string,
   name: string,
 ): Promise<{ session: PairSession; presence: PresenceSnapshot }> {
-  if (await apiAvailable()) {
-    try {
-      const joined = await apiJson<{
-        code: string
-        memberId: string
-        token: string
-        name: string
-        sync: 'server'
-      }>('/api/pair/join', {
-        method: 'POST',
-        body: JSON.stringify({ code, name }),
-      })
-      const session: PairSession = {
-        code: joined.code,
-        memberId: joined.memberId,
-        token: joined.token,
-        name: joined.name,
-        sync: 'server',
-      }
-      saveSession(session)
-      const presence = await apiJson<PresenceSnapshot>('/api/pair/presence', {
-        headers: { authorization: `Bearer ${session.token}` },
-      })
-      return { session, presence }
-    } catch (error) {
-      if (error instanceof Error && (error.message === 'not_found' || error.message === 'full')) {
-        throw error
-      }
-      // Bad/offline server: try local room with same code (demo only).
+  const preferServer = Boolean(loadApiBase()) || canUseRemoteApi()
+  if (preferServer && (await apiAvailable())) {
+    const joined = await apiJson<{
+      code: string
+      memberId: string
+      token: string
+      name: string
+      sync: 'server'
+    }>('/api/pair/join', {
+      method: 'POST',
+      body: JSON.stringify({ code, name }),
+    })
+    const session: PairSession = {
+      code: joined.code,
+      memberId: joined.memberId,
+      token: joined.token,
+      name: joined.name,
+      sync: 'server',
     }
+    saveSession(session)
+    const presence = await apiJson<PresenceSnapshot>('/api/pair/presence', {
+      headers: { authorization: `Bearer ${session.token}` },
+    })
+    return { session, presence }
+  }
+
+  if (loadApiBase()) {
+    throw new Error('offline')
   }
 
   const local = localJoin(code, name)
