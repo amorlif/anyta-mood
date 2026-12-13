@@ -83,7 +83,7 @@ public class MoodWidgetProvider extends AppWidgetProvider {
         "setBackgroundResource",
         meBusyActive ? R.drawable.mood_widget_panel_lit : R.drawable.mood_widget_panel);
     views.setInt(
-        R.id.widget_me_activity,
+        R.id.widget_me_activity_wrap,
         "setBackgroundResource",
         meBusyActive ? R.drawable.mood_widget_busy_chip_active : R.drawable.mood_widget_busy_chip);
     if (meBusyActive) {
@@ -93,7 +93,7 @@ public class MoodWidgetProvider extends AppWidgetProvider {
       views.setTextViewText(R.id.widget_me_activity, "тап · занятость");
       views.setTextColor(R.id.widget_me_activity, 0x998A4A54);
     }
-    views.setViewVisibility(R.id.widget_me_activity, View.VISIBLE);
+    views.setViewVisibility(R.id.widget_me_activity_wrap, View.VISIBLE);
     views.setImageViewResource(R.id.widget_heart_pulse, R.drawable.mood_widget_heart_pulse);
 
     views.setTextViewText(R.id.widget_partner_name, paired ? emptyFallback(partnerName, "Пара") : "Пара");
@@ -123,13 +123,13 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     if (partnerBusyActive) {
       views.setTextViewText(R.id.widget_partner_activity, partnerBusy);
       views.setInt(
-          R.id.widget_partner_activity,
+          R.id.widget_partner_activity_wrap,
           "setBackgroundResource",
           R.drawable.mood_widget_busy_chip_active);
-      views.setViewVisibility(R.id.widget_partner_activity, View.VISIBLE);
+      views.setViewVisibility(R.id.widget_partner_activity_wrap, View.VISIBLE);
     } else {
       views.setTextViewText(R.id.widget_partner_activity, "");
-      views.setViewVisibility(R.id.widget_partner_activity, View.GONE);
+      views.setViewVisibility(R.id.widget_partner_activity_wrap, View.GONE);
     }
 
     Intent openApp = new Intent(context, MainActivity.class);
@@ -154,7 +154,7 @@ public class MoodWidgetProvider extends AppWidgetProvider {
             cycleBusy,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     // Large busy chip is the dedicated hit target
-    views.setOnClickPendingIntent(R.id.widget_me_activity, cyclePending);
+    views.setOnClickPendingIntent(R.id.widget_me_activity_wrap, cyclePending);
 
     for (int i = 0; i < MOOD_IDS.length; i++) {
       String moodId = MOOD_IDS[i];
