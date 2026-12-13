@@ -47,7 +47,7 @@ function PersonGlance({
       </p>
       <p className="glance-mood">{mood?.label ?? emptyHint}</p>
       <p className="glance-activity">
-        {activity.trim() || (mood ? 'чем занят(а) — не указано' : '—')}
+        {activity.trim() || (mood ? 'чем занят/а — не указано' : '—')}
       </p>
       {when && <p className="glance-when">{when}</p>}
     </div>
@@ -77,7 +77,7 @@ export function GlanceCard({
               ? roomCode
                 ? `Код ${roomCode} — ждём вторую половинку`
                 : 'Ждём, пока войдёт вторая половинка'
-              : 'Короткий взгляд на настроение и «чем занят(а)»'}
+              : 'Короткий взгляд на настроение и «чем занят/а»'}
         </p>
       </div>
       <div className="glance-grid">

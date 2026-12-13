@@ -70,6 +70,7 @@ function App() {
   const activityRef = useRef(activity)
   const noteRef = useRef(note)
   const moodRef = useRef(moodId)
+  const syncTimer = useRef<number | null>(null)
   sessionRef.current = session
   activityRef.current = activity
   noteRef.current = note
@@ -150,9 +151,10 @@ function App() {
   }, [session])
 
   async function syncPresence(nextMood: MoodId | null, nextActivity: string, nextNote: string) {
-    if (!session) return
+    const active = sessionRef.current
+    if (!active) return
     try {
-      const next = await pushPresence(session, {
+      const next = await pushPresence(active, {
         moodId: nextMood,
         activity: nextActivity,
         note: nextNote,
@@ -161,6 +163,15 @@ function App() {
     } catch {
       /* local history still saves */
     }
+  }
+
+  function queueSyncPresence(nextMood: MoodId | null, nextActivity: string, nextNote: string) {
+    if (!sessionRef.current) return
+    if (syncTimer.current) window.clearTimeout(syncTimer.current)
+    syncTimer.current = window.setTimeout(() => {
+      syncTimer.current = null
+      void syncPresence(nextMood, nextActivity, nextNote)
+    }, 160)
   }
 
   function handleSave(event: FormEvent) {
@@ -322,8 +333,9 @@ function App() {
                   aria-selected={selected}
                   className={`mood-chip${selected ? ' is-selected' : ''}`}
                   onClick={() => {
+                    if (moodId === mood.id) return
                     setMoodId(mood.id)
-                    if (session) void syncPresence(mood.id, activity, note)
+                    if (session) queueSyncPresence(mood.id, activity, note)
                   }}
                 >
                   <span className="mood-emoji" aria-hidden="true">
@@ -336,12 +348,12 @@ function App() {
           </div>
 
           <label className="note-field">
-            <span>Чем занят(а)</span>
+            <span>Чем занят/а</span>
             <input
               value={activity}
               onChange={(event) => setActivity(event.target.value.slice(0, 80))}
               onBlur={() => {
-                if (session) void syncPresence(moodId, activity, note)
+                if (session) queueSyncPresence(moodId, activity, note)
               }}
               placeholder="на работе, готовлю, гуляю…"
               maxLength={80}
@@ -353,6 +365,9 @@ function App() {
             <textarea
               value={note}
               onChange={(event) => setNote(event.target.value.slice(0, 140))}
+              onBlur={() => {
+                if (session) queueSyncPresence(moodId, activity, note)
+              }}
               placeholder="Пара слов о дне…"
               rows={2}
               maxLength={140}
