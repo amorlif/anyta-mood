@@ -54,21 +54,13 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     String partnerName = prefs.getString(MoodWidgetStore.PARTNER_NAME, "Пара");
     String partnerMood = prefs.getString(MoodWidgetStore.PARTNER_MOOD, "ждёт");
     String partnerActivity = prefs.getString(MoodWidgetStore.PARTNER_ACTIVITY, "");
-    String roomCode = prefs.getString(MoodWidgetStore.ROOM_CODE, "");
     boolean paired = prefs.getBoolean(MoodWidgetStore.PAIRED, false);
 
     views.setTextViewText(R.id.widget_title, context.getString(R.string.widget_title));
-    if (roomCode != null && !roomCode.isEmpty()) {
-      views.setTextViewText(R.id.widget_code, roomCode);
-      views.setViewVisibility(R.id.widget_code, View.VISIBLE);
-    } else {
-      views.setTextViewText(R.id.widget_code, "");
-      views.setViewVisibility(R.id.widget_code, View.GONE);
-    }
 
     views.setTextViewText(R.id.widget_me_name, emptyFallback(meName, "Я"));
     views.setTextViewText(R.id.widget_me_emoji, prefs.getString(MoodWidgetStore.ME_EMOJI, "·"));
-    views.setTextViewText(R.id.widget_me_mood, emptyFallback(meMood, "тыкни ↓"));
+    views.setTextViewText(R.id.widget_me_mood, emptyFallback(normalizeBusyLabel(meMood), "тыкни ↓"));
     setOptionalLine(views, R.id.widget_me_activity, meActivity);
 
     views.setTextViewText(R.id.widget_partner_name, paired ? emptyFallback(partnerName, "Пара") : "Пара");
@@ -77,12 +69,12 @@ public class MoodWidgetProvider extends AppWidgetProvider {
         prefs.getString(MoodWidgetStore.PARTNER_EMOJI, paired ? "♡" : "·"));
     views.setTextViewText(
         R.id.widget_partner_mood,
-        paired ? emptyFallback(partnerMood, "пока тихо") : "ждёт кода");
+        paired ? emptyFallback(normalizeBusyLabel(partnerMood), "пока тихо") : "пока тихо");
     if (paired) {
       setOptionalLine(views, R.id.widget_partner_activity, partnerActivity);
     } else {
-      views.setTextViewText(R.id.widget_partner_activity, "открой приложение");
-      views.setViewVisibility(R.id.widget_partner_activity, View.VISIBLE);
+      views.setTextViewText(R.id.widget_partner_activity, "");
+      views.setViewVisibility(R.id.widget_partner_activity, View.GONE);
     }
 
     Intent openApp = new Intent(context, MainActivity.class);
@@ -122,6 +114,19 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     }
 
     appWidgetManager.updateAppWidget(appWidgetId, views);
+  }
+
+  /** Gender-neutral busy label; emoji is shown in the separate emoji field (💼). */
+  private static String normalizeBusyLabel(String mood) {
+    if (mood == null) return "";
+    String trimmed = mood.trim();
+    if (trimmed.equalsIgnoreCase("Занята")
+        || trimmed.equalsIgnoreCase("Занят")
+        || trimmed.equals("💼 Занят/а")
+        || trimmed.equals("💼 Занята")) {
+      return "Занят/а";
+    }
+    return trimmed;
   }
 
   private static void setOptionalLine(RemoteViews views, int viewId, String value) {

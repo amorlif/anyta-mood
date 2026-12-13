@@ -7,7 +7,6 @@ interface GlanceCardProps {
   meActivity: string
   partner: PresencePerson | null
   waiting?: boolean
-  roomCode?: string
   compact?: boolean
 }
 
@@ -47,7 +46,7 @@ function PersonGlance({
       </p>
       <p className="glance-mood">{mood?.label ?? emptyHint}</p>
       <p className="glance-activity">
-        {activity.trim() || (mood ? 'чем занят(а) — не указано' : '—')}
+        {activity.trim() || (mood ? '💼 чем занят/а — не указано' : '—')}
       </p>
       {when && <p className="glance-when">{when}</p>}
     </div>
@@ -60,7 +59,6 @@ export function GlanceCard({
   meActivity,
   partner,
   waiting = false,
-  roomCode,
   compact = false,
 }: GlanceCardProps) {
   return (
@@ -74,10 +72,8 @@ export function GlanceCard({
           {partner
             ? `${partner.name} и вы — настроение видно обоим`
             : waiting
-              ? roomCode
-                ? `Код ${roomCode} — ждём вторую половинку`
-                : 'Ждём, пока войдёт вторая половинка'
-              : 'Короткий взгляд на настроение и «чем занят(а)»'}
+              ? 'Ждём статус пары'
+              : 'Короткий взгляд на настроение и «💼 чем занят/а»'}
         </p>
       </div>
       <div className="glance-grid">
@@ -95,7 +91,7 @@ export function GlanceCard({
           moodId={partner?.moodId ?? null}
           activity={partner?.activity ?? ''}
           updatedAt={partner?.updatedAt}
-          emptyHint={partner ? 'пока тихо' : 'ещё не в комнате'}
+          emptyHint={partner ? 'пока тихо' : 'пока тихо'}
         />
       </div>
     </section>

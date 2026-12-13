@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { GlanceCard } from './components/GlanceCard'
-import { PairPanel } from './components/PairPanel'
 import {
   MOODS,
   formatRuDate,
@@ -10,13 +9,9 @@ import {
   type MoodId,
 } from './moods'
 import {
-  createPair,
   fetchPresence,
-  joinPair,
-  leavePair,
   loadSession,
   pushPresence,
-  saveSession,
 } from './pairApi'
 import type { PairSession, PresenceSnapshot } from './pairTypes'
 import { getEntryForDate, loadEntries, saveEntry } from './storage'
@@ -43,8 +38,7 @@ function App() {
   const [activity, setActivity] = useState(() => getEntryForDate(todayKey())?.activity ?? '')
   const [savedFlash, setSavedFlash] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
-  const [pairBusy, setPairBusy] = useState(false)
-  const [session, setSession] = useState<PairSession | null>(() => loadSession())
+  const [session] = useState<PairSession | null>(() => loadSession())
   const [presence, setPresence] = useState<PresenceSnapshot | null>(null)
   const [moodTaps, setMoodTaps] = useState(0)
   const [showEaster, setShowEaster] = useState(false)
@@ -82,8 +76,7 @@ function App() {
       meActivity: activity || presence?.me.activity || '',
       meNote: note || presence?.me.note || '',
       partner: presence?.partner ?? null,
-      paired: Boolean(session),
-      roomCode: session?.code || presence?.code || '',
+      paired: Boolean(presence?.partner || session),
       token: session?.sync === 'server' ? session.token : '',
     })
   }, [moodId, activity, note, presence, session])
@@ -181,61 +174,6 @@ function App() {
     window.setTimeout(() => setSavedFlash(false), 1600)
   }
 
-  async function handleCreate(name: string) {
-    setPairBusy(true)
-    try {
-      const result = await createPair(name)
-      setSession(result.session)
-      setPresence(result.presence)
-      if (moodId) {
-        try {
-          const next = await pushPresence(result.session, { moodId, activity, note })
-          setPresence(next)
-        } catch {
-          /* room already created — mood sync can retry on poll */
-        }
-      }
-    } finally {
-      setPairBusy(false)
-    }
-  }
-
-  async function handleJoin(code: string, name: string) {
-    setPairBusy(true)
-    try {
-      const result = await joinPair(code, name)
-      setSession(result.session)
-      setPresence(result.presence)
-      if (moodId) {
-        try {
-          const next = await pushPresence(result.session, {
-            moodId,
-            activity,
-            note,
-          })
-          setPresence(next)
-        } catch {
-          /* joined — mood sync can retry */
-        }
-      }
-    } finally {
-      setPairBusy(false)
-    }
-  }
-
-  async function handleLeave() {
-    if (!session) return
-    setPairBusy(true)
-    try {
-      await leavePair(session)
-      setSession(null)
-      setPresence(null)
-      saveSession(null)
-    } finally {
-      setPairBusy(false)
-    }
-  }
-
   if (glanceOnly) {
     return (
       <div
@@ -256,7 +194,6 @@ function App() {
             meActivity={activity || presence?.me.activity || ''}
             partner={presence?.partner ?? null}
             waiting={Boolean(session) && !presence?.partner}
-            roomCode={session?.code || presence?.code}
           />
           <a className="ghost open-full" href="/">
             Открыть полное приложение
@@ -299,16 +236,13 @@ function App() {
           </h1>
         </header>
 
-        {(session || presence) && (
-          <GlanceCard
-            meName={presence?.me.name || session?.name || 'Я'}
-            meMoodId={moodId}
-            meActivity={activity || presence?.me.activity || ''}
-            partner={presence?.partner ?? null}
-            waiting={Boolean(session) && !presence?.partner}
-            roomCode={session?.code || presence?.code}
-          />
-        )}
+        <GlanceCard
+          meName={presence?.me.name || session?.name || 'Я'}
+          meMoodId={moodId}
+          meActivity={activity || presence?.me.activity || ''}
+          partner={presence?.partner ?? null}
+          waiting={Boolean(session) && !presence?.partner}
+        />
 
         <form className="today" onSubmit={handleSave}>
           <div className="mood-grid" role="listbox" aria-label="Настроение">
@@ -336,7 +270,7 @@ function App() {
           </div>
 
           <label className="note-field">
-            <span>Чем занят(а)</span>
+            <span>💼 Чем занят/а</span>
             <input
               value={activity}
               onChange={(event) => setActivity(event.target.value.slice(0, 80))}
@@ -366,15 +300,6 @@ function App() {
             {savedFlash && <span className="flash">Сохранено</span>}
           </div>
         </form>
-
-        <PairPanel
-          session={session}
-          presence={presence}
-          busy={pairBusy}
-          onCreate={handleCreate}
-          onJoin={handleJoin}
-          onLeave={handleLeave}
-        />
 
         <section className="history" aria-labelledby="history-title">
           <div className="history-head">

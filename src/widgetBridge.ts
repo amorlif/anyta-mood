@@ -42,7 +42,6 @@ export async function pushWidgetState(input: {
   meActivity: string
   meNote?: string
   partner: PresencePerson | null
-  roomCode?: string
   token?: string
   paired?: boolean
 }): Promise<void> {
@@ -61,11 +60,12 @@ export async function pushWidgetState(input: {
     meNote: (input.meNote ?? '').trim(),
     partnerName: input.partner?.name || 'Пара',
     partnerEmoji: partnerMood?.emoji ?? (paired ? '♡' : '·'),
-    partnerMood: partnerMood?.label ?? (paired ? 'пока тихо' : 'ждёт'),
+    partnerMood: partnerMood?.label ?? 'пока тихо',
     partnerMoodId: input.partner?.moodId ?? '',
     partnerActivity: input.partner?.activity?.trim() || '',
     paired,
-    roomCode: input.roomCode ?? '',
+    // Room codes removed from UX; keep empty for native compat.
+    roomCode: '',
     apiBase: loadApiBase(),
     token: input.token ?? '',
     updatedAt: new Date().toISOString(),

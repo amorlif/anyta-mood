@@ -10,7 +10,7 @@
     android:paddingEnd="8dp"
     android:paddingBottom="7dp">
 
-    <!-- Brand row -->
+    <!-- Brand row (no room code) -->
     <LinearLayout
         android:id="@+id/widget_header"
         android:layout_width="match_parent"
@@ -31,18 +31,6 @@
             android:textColor="#E8E6E3"
             android:textSize="15sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widget_code"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/mood_widget_chip"
-            android:letterSpacing="0.1"
-            android:maxLines="1"
-            android:text=""
-            android:textAllCaps="true"
-            android:textColor="#B7C0C8"
-            android:textSize="9sp" />
     </LinearLayout>
 
     <!-- Couple presence: me | partner -->

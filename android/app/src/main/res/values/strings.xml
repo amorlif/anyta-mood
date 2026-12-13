@@ -4,6 +4,6 @@
     <string name="title_activity_main">anyta&lt;3</string>
     <string name="package_name">com.anyta.mood</string>
     <string name="custom_url_scheme">com.anyta.mood</string>
-    <string name="widget_description">anyta&lt;3 — вы и пара: настроение, статус и быстрый тап (2×2)</string>
+    <string name="widget_description">anyta&lt;3 — настроение, статус пары и быстрый тап (2×2)</string>
     <string name="widget_title">anyta&lt;3</string>
 </resources>
