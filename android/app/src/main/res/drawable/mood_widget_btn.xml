@@ -1,22 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="#1A161C" />
-            <stroke
-                android:width="1dp"
-                android:color="#3AB7C0C8" />
-            <corners android:radius="10dp" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <gradient
-                android:angle="270"
-                android:endColor="#00000000"
-                android:startColor="#18B7C0C8"
-                android:type="linear" />
-            <corners android:radius="10dp" />
-        </shape>
-    </item>
-</layer-list>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#668A4A54">
+    <item android:drawable="@drawable/mood_widget_btn_base" />
+</ripple>

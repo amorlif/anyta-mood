@@ -1,39 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Deep gothic base -->
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#0C0B0E" />
-            <corners android:radius="16dp" />
+            <corners android:radius="18dp" />
         </shape>
     </item>
-    <!-- Soft rose + silver wash -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="145"
-                android:centerColor="#120C0B0E"
-                android:endColor="#22B7C0C8"
-                android:startColor="#448A4A54"
+                android:centerColor="#180C0B0E"
+                android:endColor="#33B7C0C8"
+                android:startColor="#558A4A54"
                 android:type="linear" />
-            <corners android:radius="16dp" />
+            <corners android:radius="18dp" />
         </shape>
     </item>
-    <!-- Inner panel with hairline -->
     <item
         android:bottom="1dp"
         android:left="1dp"
         android:right="1dp"
         android:top="1dp">
         <shape android:shape="rectangle">
-            <solid android:color="#F00C0B0E" />
+            <solid android:color="#F20C0B0E" />
             <stroke
                 android:width="1dp"
-                android:color="#558A4A54" />
-            <corners android:radius="15dp" />
+                android:color="#668A4A54" />
+            <corners android:radius="17dp" />
         </shape>
     </item>
-    <!-- Top vignette highlight -->
     <item
         android:bottom="1dp"
         android:left="1dp"
@@ -43,9 +39,9 @@
             <gradient
                 android:angle="270"
                 android:endColor="#00000000"
-                android:startColor="#288A4A54"
+                android:startColor="#338A4A54"
                 android:type="linear" />
-            <corners android:radius="15dp" />
+            <corners android:radius="17dp" />
         </shape>
     </item>
 </layer-list>

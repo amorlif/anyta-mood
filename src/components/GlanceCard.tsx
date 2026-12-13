@@ -47,7 +47,9 @@ function PersonGlance({
         {mood?.emoji ?? '♡'}
       </p>
       <p className="glance-mood">{mood?.label ?? emptyHint}</p>
-      <p className="glance-activity">{busyLine || (mood ? '—' : '—')}</p>
+      <p key={busyLine || 'empty'} className="glance-activity">
+        {busyLine || (mood ? '—' : '—')}
+      </p>
       {when && <p className="glance-when">{when}</p>}
     </div>
   )

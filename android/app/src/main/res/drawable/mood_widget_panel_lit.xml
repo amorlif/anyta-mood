@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lit panel when busy subtitle is active — crisp state transition on cycle. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#77B7C0C8">
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="#22181E" />
+                    <stroke
+                        android:width="1.5dp"
+                        android:color="#AA8A4A54" />
+                    <corners android:radius="13dp" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:angle="145"
+                        android:endColor="#141218"
+                        android:startColor="#668A4A54"
+                        android:type="linear" />
+                    <corners android:radius="13dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</ripple>

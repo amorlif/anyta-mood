@@ -69,14 +69,21 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     views.setTextViewText(R.id.widget_me_mood, emptyFallback(meMood, "тыкни ↓"));
 
     String meBusy = MoodWidgetStore.formatBusySubtitle(meActivity);
-    if (meBusy.isEmpty()) {
+    boolean meBusyActive = !meBusy.isEmpty();
+    views.setInt(
+        R.id.widget_me_panel,
+        "setBackgroundResource",
+        meBusyActive ? R.drawable.mood_widget_panel_lit : R.drawable.mood_widget_panel);
+    if (meBusyActive) {
+      views.setTextViewText(R.id.widget_me_activity, meBusy);
+      views.setTextColor(R.id.widget_me_activity, 0xB3B7C0C8);
+    } else {
       views.setTextViewText(R.id.widget_me_activity, "тап · занятость");
       views.setTextColor(R.id.widget_me_activity, 0x668A4A54);
-    } else {
-      views.setTextViewText(R.id.widget_me_activity, meBusy);
-      views.setTextColor(R.id.widget_me_activity, 0x80B7C0C8);
     }
     views.setViewVisibility(R.id.widget_me_activity, View.VISIBLE);
+    // Re-bind pulse drawable so launchers that auto-start AnimationDrawable refresh it.
+    views.setImageViewResource(R.id.widget_heart_pulse, R.drawable.mood_widget_heart_pulse);
 
     views.setTextViewText(R.id.widget_partner_name, paired ? emptyFallback(partnerName, "Пара") : "Пара");
     views.setTextViewText(
@@ -85,7 +92,12 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     views.setTextViewText(
         R.id.widget_partner_mood, paired ? emptyFallback(partnerMood, "пока тихо") : "пока тихо");
     String partnerBusy = MoodWidgetStore.formatBusySubtitle(partnerActivity);
-    if (paired && !partnerBusy.isEmpty()) {
+    boolean partnerBusyActive = paired && !partnerBusy.isEmpty();
+    views.setInt(
+        R.id.widget_partner_panel,
+        "setBackgroundResource",
+        partnerBusyActive ? R.drawable.mood_widget_panel_lit : R.drawable.mood_widget_panel);
+    if (partnerBusyActive) {
       views.setTextViewText(R.id.widget_partner_activity, partnerBusy);
       views.setViewVisibility(R.id.widget_partner_activity, View.VISIBLE);
     } else {

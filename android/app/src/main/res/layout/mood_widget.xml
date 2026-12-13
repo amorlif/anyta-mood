@@ -100,15 +100,29 @@
                 android:textSize="9sp" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/widget_heart"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingStart="3dp"
-            android:paddingEnd="3dp"
-            android:text="♡"
-            android:textColor="#A88A4A54"
-            android:textSize="12sp" />
+        <FrameLayout
+            android:id="@+id/widget_heart_wrap"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/widget_heart_pulse"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/mood_widget_heart_pulse" />
+
+            <TextView
+                android:id="@+id/widget_heart"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="♡"
+                android:textColor="#C88A4A54"
+                android:textSize="12sp" />
+        </FrameLayout>
 
         <LinearLayout
             android:id="@+id/widget_partner_panel"
