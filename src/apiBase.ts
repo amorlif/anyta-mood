@@ -1,4 +1,7 @@
+import { Capacitor } from '@capacitor/core'
+
 const STORAGE_KEY = 'nastroenie-dnya:api-base:v1'
+const PUBLISHED_API = 'https://anyta-mood.apps.grok.bot'
 
 export function loadApiBase(): string {
   try {
@@ -8,7 +11,10 @@ export function loadApiBase(): string {
     /* ignore */
   }
   const fromEnv = (import.meta.env.VITE_API_BASE as string | undefined)?.trim() ?? ''
-  return fromEnv.replace(/\/$/, '')
+  if (fromEnv) return fromEnv.replace(/\/$/, '')
+  // APK has no same-origin API — default to the published server.
+  if (Capacitor.isNativePlatform()) return PUBLISHED_API
+  return ''
 }
 
 export function saveApiBase(value: string) {
