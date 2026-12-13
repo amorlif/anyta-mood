@@ -1,0 +1,50 @@
+:root {
+  color-scheme: dark;
+  --bg-deep: #062826;
+  --bg-mid: #0c3d3a;
+  --ink: #eef6f3;
+  --ink-soft: rgba(238, 246, 243, 0.72);
+  --ink-mute: rgba(238, 246, 243, 0.48);
+  --line: rgba(238, 246, 243, 0.14);
+  --panel: rgba(8, 42, 40, 0.42);
+  --accent: #7ec8b8;
+  --warn: #f0c35a;
+  --font-display: 'Unbounded', 'Trebuchet MS', sans-serif;
+  --font-body: 'Manrope', 'Segoe UI', sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg-deep);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
