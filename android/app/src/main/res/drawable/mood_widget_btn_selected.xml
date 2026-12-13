@@ -2,21 +2,21 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#3A221F24" />
+            <solid android:color="#2E1C20" />
             <stroke
                 android:width="1.5dp"
-                android:color="#CC8A4A54" />
-            <corners android:radius="14dp" />
+                android:color="#E08A4A54" />
+            <corners android:radius="10dp" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="135"
-                android:startColor="#668A4A54"
-                android:endColor="#222A1C20"
+                android:endColor="#22161218"
+                android:startColor="#778A4A54"
                 android:type="linear" />
-            <corners android:radius="14dp" />
+            <corners android:radius="10dp" />
         </shape>
     </item>
 </layer-list>

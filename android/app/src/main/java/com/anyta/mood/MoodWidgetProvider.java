@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.view.View;
 import android.widget.RemoteViews;
 
 public class MoodWidgetProvider extends AppWidgetProvider {
@@ -56,40 +57,40 @@ public class MoodWidgetProvider extends AppWidgetProvider {
     String roomCode = prefs.getString(MoodWidgetStore.ROOM_CODE, "");
     boolean paired = prefs.getBoolean(MoodWidgetStore.PAIRED, false);
 
-    views.setTextViewText(R.id.widget_title, "anyta<3");
+    views.setTextViewText(R.id.widget_title, context.getString(R.string.widget_title));
     if (roomCode != null && !roomCode.isEmpty()) {
       views.setTextViewText(R.id.widget_code, roomCode);
-      views.setViewVisibility(R.id.widget_code, android.view.View.VISIBLE);
+      views.setViewVisibility(R.id.widget_code, View.VISIBLE);
     } else {
       views.setTextViewText(R.id.widget_code, "");
-      views.setViewVisibility(R.id.widget_code, android.view.View.GONE);
+      views.setViewVisibility(R.id.widget_code, View.GONE);
     }
 
-    views.setTextViewText(R.id.widget_me_name, meName);
+    views.setTextViewText(R.id.widget_me_name, emptyFallback(meName, "Я"));
     views.setTextViewText(R.id.widget_me_emoji, prefs.getString(MoodWidgetStore.ME_EMOJI, "·"));
-    views.setTextViewText(R.id.widget_me_mood, meMood.isEmpty() ? "тыкни ↓" : meMood);
-    views.setTextViewText(
-        R.id.widget_me_activity, meActivity == null || meActivity.isEmpty() ? " " : meActivity);
+    views.setTextViewText(R.id.widget_me_mood, emptyFallback(meMood, "тыкни ↓"));
+    setOptionalLine(views, R.id.widget_me_activity, meActivity);
 
-    views.setTextViewText(R.id.widget_partner_name, paired ? partnerName : "Пара");
+    views.setTextViewText(R.id.widget_partner_name, paired ? emptyFallback(partnerName, "Пара") : "Пара");
     views.setTextViewText(
         R.id.widget_partner_emoji,
         prefs.getString(MoodWidgetStore.PARTNER_EMOJI, paired ? "♡" : "·"));
     views.setTextViewText(
         R.id.widget_partner_mood,
-        paired ? (partnerMood.isEmpty() ? "пока тихо" : partnerMood) : "ждёт кода");
-    views.setTextViewText(
-        R.id.widget_partner_activity,
-        paired
-            ? (partnerActivity == null || partnerActivity.isEmpty() ? " " : partnerActivity)
-            : "открой приложение");
+        paired ? emptyFallback(partnerMood, "пока тихо") : "ждёт кода");
+    if (paired) {
+      setOptionalLine(views, R.id.widget_partner_activity, partnerActivity);
+    } else {
+      views.setTextViewText(R.id.widget_partner_activity, "открой приложение");
+      views.setViewVisibility(R.id.widget_partner_activity, View.VISIBLE);
+    }
 
     Intent openApp = new Intent(context, MainActivity.class);
     openApp.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
     PendingIntent openPending =
         PendingIntent.getActivity(
             context,
-            100,
+            requestCode(appWidgetId, 100),
             openApp,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     views.setOnClickPendingIntent(R.id.widget_header, openPending);
@@ -108,16 +109,38 @@ public class MoodWidgetProvider extends AppWidgetProvider {
       moodIntent.setAction(MoodWidgetStore.ACTION_SET_MOOD);
       moodIntent.putExtra(MoodWidgetStore.EXTRA_MOOD_ID, moodId);
       moodIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
+      // Unique data URI so PendingIntents for different moods/widgets do not collide.
+      moodIntent.setData(
+          android.net.Uri.parse("anyta-mood://widget/" + appWidgetId + "/mood/" + moodId));
       PendingIntent moodPending =
           PendingIntent.getBroadcast(
               context,
-              200 + i,
+              requestCode(appWidgetId, 200 + i),
               moodIntent,
               PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
       views.setOnClickPendingIntent(buttonId, moodPending);
     }
 
     appWidgetManager.updateAppWidget(appWidgetId, views);
+  }
+
+  private static void setOptionalLine(RemoteViews views, int viewId, String value) {
+    if (value == null || value.trim().isEmpty()) {
+      views.setTextViewText(viewId, "");
+      views.setViewVisibility(viewId, View.GONE);
+    } else {
+      views.setTextViewText(viewId, value.trim());
+      views.setViewVisibility(viewId, View.VISIBLE);
+    }
+  }
+
+  private static String emptyFallback(String value, String fallback) {
+    return value == null || value.trim().isEmpty() ? fallback : value;
+  }
+
+  /** Keep request codes unique across multiple widget instances. */
+  private static int requestCode(int appWidgetId, int base) {
+    return (appWidgetId * 32) + base;
   }
 
   public static void refreshAll(Context context) {
