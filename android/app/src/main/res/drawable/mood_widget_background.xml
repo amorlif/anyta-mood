@@ -1,48 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Variant D: editorial soft shell -->
+<!--
+  Variant D shell with launcher-safe inset.
+  Home launchers clip widgets to a rounded rect at the cell edge;
+  drawing chrome flush to bounds crops corners/borders. Keep a
+  transparent margin so the hairline stays inside the clip.
+-->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Transparent full bounds (absorbed by launcher clip) -->
     <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+        </shape>
+    </item>
+
+    <!-- Hairline border — inset from cell edge -->
+    <item
+        android:bottom="5dp"
+        android:left="5dp"
+        android:right="5dp"
+        android:top="5dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#40B7C0C8" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+
+    <!-- Fill -->
+    <item
+        android:bottom="6dp"
+        android:left="6dp"
+        android:right="6dp"
+        android:top="6dp">
         <shape android:shape="rectangle">
             <solid android:color="#0E0C10" />
-            <corners android:radius="22dp" />
+            <corners android:radius="15dp" />
         </shape>
     </item>
-    <item>
-        <shape android:shape="rectangle">
-            <gradient
-                android:angle="135"
-                android:centerColor="#140E0C10"
-                android:endColor="#1AB7C0C8"
-                android:startColor="#338A4A54"
-                android:type="linear" />
-            <corners android:radius="22dp" />
-        </shape>
-    </item>
+
+    <!-- Soft top wash -->
     <item
-        android:bottom="1dp"
-        android:left="1dp"
-        android:right="1dp"
-        android:top="1dp">
-        <shape android:shape="rectangle">
-            <solid android:color="#F20E0C10" />
-            <stroke
-                android:width="1dp"
-                android:color="#33B7C0C8" />
-            <corners android:radius="21dp" />
-        </shape>
-    </item>
-    <item
-        android:bottom="1dp"
-        android:left="1dp"
-        android:right="1dp"
-        android:top="1dp">
+        android:bottom="6dp"
+        android:left="6dp"
+        android:right="6dp"
+        android:top="6dp">
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
                 android:endColor="#00000000"
-                android:startColor="#228A4A54"
+                android:startColor="#168A4A54"
                 android:type="linear" />
-            <corners android:radius="21dp" />
+            <corners android:radius="15dp" />
         </shape>
     </item>
 </layer-list>

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Oval / soft pill tap (variant D) -->
+<!-- Oval / soft pill tap (variant D) — clean edge -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#1A161C" />
+    <solid android:color="#1E1A20" />
     <stroke
         android:width="1dp"
-        android:color="#2EB7C0C8" />
+        android:color="#38B7C0C8" />
     <corners android:radius="999dp" />
 </shape>

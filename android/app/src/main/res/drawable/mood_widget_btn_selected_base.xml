@@ -1,22 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="#2A1A1E" />
-            <stroke
-                android:width="1.5dp"
-                android:color="#CC8A4A54" />
-            <corners android:radius="999dp" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <gradient
-                android:angle="180"
-                android:endColor="#228A4A54"
-                android:startColor="#668A4A54"
-                android:type="linear" />
-            <corners android:radius="999dp" />
-        </shape>
-    </item>
-</layer-list>
+<!-- Selected oval tap — clean single stroke + soft fill -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="180"
+        android:endColor="#2A8A4A54"
+        android:startColor="#668A4A54"
+        android:type="linear" />
+    <stroke
+        android:width="1dp"
+        android:color="#B08A4A54" />
+    <corners android:radius="999dp" />
+</shape>
