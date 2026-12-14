@@ -1,27 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Variant D: editorial soft · oval taps · large busy target -->
+<!-- Variant D · true 2×2: editorial soft, oval taps, centered busy — no clip -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/mood_widget_background"
     android:orientation="vertical"
-    android:paddingStart="10dp"
-    android:paddingTop="9dp"
-    android:paddingEnd="10dp"
-    android:paddingBottom="9dp">
+    android:paddingStart="6dp"
+    android:paddingTop="5dp"
+    android:paddingEnd="6dp"
+    android:paddingBottom="5dp">
 
     <TextView
         android:id="@+id/widget_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
+        android:includeFontPadding="false"
         android:letterSpacing="0.02"
         android:maxLines="1"
-        android:paddingBottom="8dp"
+        android:paddingBottom="3dp"
         android:text="@string/widget_title"
         android:textColor="#E8E6E3"
-        android:textSize="16sp"
+        android:textSize="12sp"
         android:textStyle="italic|bold" />
 
     <LinearLayout
@@ -40,29 +41,31 @@
             android:background="@drawable/mood_widget_panel"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingStart="6dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="6dp"
-            android:paddingBottom="4dp">
+            android:paddingStart="4dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="4dp"
+            android:paddingBottom="3dp">
 
             <TextView
                 android:id="@+id/widget_me_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.14"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.12"
                 android:maxLines="1"
                 android:text="Я"
                 android:textAllCaps="true"
                 android:textColor="#90B7C0C8"
-                android:textSize="8sp" />
+                android:textSize="7sp" />
 
             <TextView
                 android:id="@+id/widget_me_emoji"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:includeFontPadding="false"
+                android:maxLines="1"
                 android:text=""
-                android:textSize="26sp" />
+                android:textSize="18sp" />
 
             <TextView
                 android:id="@+id/widget_me_mood"
@@ -70,21 +73,22 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:gravity="center"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="настроение ↓"
                 android:textColor="#E8E6E3"
-                android:textSize="12sp"
+                android:textSize="10sp"
                 android:textStyle="bold" />
 
-            <!-- Slight nudge down; larger chip; content centered in pill -->
+            <!-- Centered busy chip — compact for 2×2 -->
             <FrameLayout
                 android:id="@+id/widget_me_activity_wrap"
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:layout_marginTop="10dp"
+                android:layout_height="28dp"
+                android:layout_marginTop="3dp"
                 android:background="@drawable/mood_widget_busy_chip"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp">
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
 
                 <TextView
                     android:id="@+id/widget_me_activity"
@@ -98,22 +102,22 @@
                     android:text="тап · занятость"
                     android:textAlignment="center"
                     android:textColor="#A08A4A54"
-                    android:textSize="16sp" />
+                    android:textSize="11sp" />
             </FrameLayout>
         </LinearLayout>
 
         <FrameLayout
             android:id="@+id/widget_heart_wrap"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
             android:layout_gravity="center_vertical"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="4dp">
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp">
 
             <ImageView
                 android:id="@+id/widget_heart_pulse"
-                android:layout_width="12dp"
-                android:layout_height="12dp"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
                 android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:src="@drawable/mood_widget_heart_pulse" />
@@ -123,9 +127,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
+                android:includeFontPadding="false"
                 android:text="♡"
                 android:textColor="#998A4A54"
-                android:textSize="11sp" />
+                android:textSize="8sp" />
         </FrameLayout>
 
         <LinearLayout
@@ -136,29 +141,31 @@
             android:background="@drawable/mood_widget_panel"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingStart="6dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="6dp"
-            android:paddingBottom="4dp">
+            android:paddingStart="4dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="4dp"
+            android:paddingBottom="3dp">
 
             <TextView
                 android:id="@+id/widget_partner_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.14"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.12"
                 android:maxLines="1"
                 android:text="Пара"
                 android:textAllCaps="true"
                 android:textColor="#90B7C0C8"
-                android:textSize="8sp" />
+                android:textSize="7sp" />
 
             <TextView
                 android:id="@+id/widget_partner_emoji"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:includeFontPadding="false"
+                android:maxLines="1"
                 android:text=""
-                android:textSize="26sp" />
+                android:textSize="18sp" />
 
             <TextView
                 android:id="@+id/widget_partner_mood"
@@ -166,20 +173,21 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:gravity="center"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="пара"
                 android:textColor="#E8E6E3"
-                android:textSize="12sp"
+                android:textSize="10sp"
                 android:textStyle="bold" />
 
             <FrameLayout
                 android:id="@+id/widget_partner_activity_wrap"
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:layout_marginTop="10dp"
+                android:layout_height="28dp"
+                android:layout_marginTop="3dp"
                 android:background="@drawable/mood_widget_busy_chip"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
                 android:visibility="gone">
 
                 <TextView
@@ -194,60 +202,64 @@
                     android:text=""
                     android:textAlignment="center"
                     android:textColor="#80B7C0C8"
-                    android:textSize="16sp" />
+                    android:textSize="11sp" />
             </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Oval mood taps — large pleasant hit targets -->
+    <!-- Oval mood taps — sized for 2×2 -->
     <LinearLayout
         android:id="@+id/widget_mood_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="4dp"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/mood_btn_joy"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="34dp"
             android:layout_weight="1"
             android:background="@drawable/mood_widget_btn"
             android:gravity="center"
+            android:includeFontPadding="false"
             android:text="😊"
-            android:textSize="22sp" />
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/mood_btn_calm"
             android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:background="@drawable/mood_widget_btn"
             android:gravity="center"
+            android:includeFontPadding="false"
             android:text="😌"
-            android:textSize="22sp" />
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/mood_btn_tired"
             android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:background="@drawable/mood_widget_btn"
             android:gravity="center"
+            android:includeFontPadding="false"
             android:text="😴"
-            android:textSize="22sp" />
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/mood_btn_sad"
             android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:background="@drawable/mood_widget_btn"
             android:gravity="center"
+            android:includeFontPadding="false"
             android:text="😔"
-            android:textSize="22sp" />
+            android:textSize="16sp" />
     </LinearLayout>
 </LinearLayout>
