@@ -34,14 +34,14 @@ export interface DayEntry {
 }
 
 export const MOODS: Mood[] = [
-  { id: 'joy', emoji: '😊', label: 'Радость', accent: '#c9b29a' },
-  { id: 'calm', emoji: '😌', label: 'Спокойствие', accent: '#8a9aa6' },
-  { id: 'inspired', emoji: '💼', label: 'Занята', accent: '#b7c0c8' },
+  { id: 'joy', emoji: '😊', label: 'Рад/а', accent: '#c9b29a' },
+  { id: 'calm', emoji: '😌', label: 'Спокойно', accent: '#8a9aa6' },
+  { id: 'inspired', emoji: '💼', label: 'Занят/а', accent: '#b7c0c8' },
   { id: 'neutral', emoji: '😐', label: 'Нейтрально', accent: '#8e8790' },
-  { id: 'tired', emoji: '😴', label: 'Усталость', accent: '#6f7a88' },
-  { id: 'sad', emoji: '😔', label: 'Грусть', accent: '#6a5f6e' },
-  { id: 'anxious', emoji: '😰', label: 'Тревога', accent: '#9a6b72' },
-  { id: 'irritated', emoji: '😤', label: 'Раздражение', accent: '#8a4a54' },
+  { id: 'tired', emoji: '😴', label: 'Устал/а', accent: '#6f7a88' },
+  { id: 'sad', emoji: '😔', label: 'Грустно', accent: '#6a5f6e' },
+  { id: 'anxious', emoji: '😰', label: 'Тревожно', accent: '#9a6b72' },
+  { id: 'irritated', emoji: '😤', label: 'Раздражён/а', accent: '#8a4a54' },
 ]
 
 const SUGGESTIONS: Record<MoodId, Suggestion[]> = {

@@ -7,24 +7,69 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <meta name="theme-color" content="#0c0b0e" />
+    <meta name="color-scheme" content="dark" />
     <meta name="description" content="Настроение дня — отметьте эмодзи и мягкую подсказку на сегодня" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="anyta&lt;3" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <!-- Critical paint before CSS/JS: cold-start must not be an empty black WebView. -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #0c0b0e;
+        color: #e8e6e3;
+      }
+      #root {
+        min-height: 100dvh;
+        background: #0c0b0e;
+      }
+      .boot-shell {
+        min-height: 100dvh;
+        display: grid;
+        place-content: center;
+        padding: 2rem 1.25rem;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        text-align: center;
+        gap: 0.35rem;
+      }
+      .boot-shell strong {
+        font-size: 1.65rem;
+        letter-spacing: -0.02em;
+      }
+      .boot-shell span {
+        opacity: 0.55;
+        font-size: 0.95rem;
+      }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <title>anyta&lt;3</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-shell" aria-hidden="true">
+        <strong>anyta&lt;3</strong>
+        <span>Настроение дня</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

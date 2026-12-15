@@ -1,12 +1,12 @@
-const CACHE = 'nastroenie-dnya-v1'
+const CACHE = 'nastroenie-dnya-v2'
 
 const PRECACHE = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/favicon.svg',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './favicon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
 ]
 
 self.addEventListener('install', (event) => {
