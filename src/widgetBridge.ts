@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { loadApiBase } from './apiBase'
+import { formatBusySubtitle } from './busy'
 import { getMood, type MoodId } from './moods'
 import type { PresencePerson } from './pairTypes'
 
@@ -42,7 +43,6 @@ export async function pushWidgetState(input: {
   meActivity: string
   meNote?: string
   partner: PresencePerson | null
-  roomCode?: string
   token?: string
   paired?: boolean
 }): Promise<void> {
@@ -57,15 +57,15 @@ export async function pushWidgetState(input: {
     meEmoji: me?.emoji ?? '·',
     meMood: me?.label ?? 'тыкни ↓',
     meMoodId: input.meMoodId ?? '',
-    meActivity: input.meActivity.trim() || '',
+    meActivity: formatBusySubtitle(input.meActivity) || input.meActivity.trim() || '',
     meNote: (input.meNote ?? '').trim(),
     partnerName: input.partner?.name || 'Пара',
     partnerEmoji: partnerMood?.emoji ?? (paired ? '♡' : '·'),
-    partnerMood: partnerMood?.label ?? (paired ? 'пока тихо' : 'ждёт'),
+    partnerMood: partnerMood?.label ?? 'пока тихо',
     partnerMoodId: input.partner?.moodId ?? '',
-    partnerActivity: input.partner?.activity?.trim() || '',
+    partnerActivity: formatBusySubtitle(input.partner?.activity ?? '') || '',
     paired,
-    roomCode: input.roomCode ?? '',
+    roomCode: '',
     apiBase: loadApiBase(),
     token: input.token ?? '',
     updatedAt: new Date().toISOString(),
@@ -78,14 +78,25 @@ export async function pushWidgetState(input: {
   }
 }
 
-export async function pullWidgetMood(): Promise<MoodId | null> {
+export async function pullWidgetState(): Promise<{
+  moodId: MoodId | null
+  activity: string
+} | null> {
   if (!Capacitor.isNativePlatform()) return null
   try {
     const state = await MoodWidget.getState()
-    const id = state.meMoodId
-    if (!id) return null
-    return id as MoodId
+    const moodId = state.meMoodId ? (state.meMoodId as MoodId) : null
+    return {
+      moodId,
+      activity: state.meActivity?.trim() || '',
+    }
   } catch {
     return null
   }
+}
+
+/** @deprecated prefer pullWidgetState */
+export async function pullWidgetMood(): Promise<MoodId | null> {
+  const state = await pullWidgetState()
+  return state?.moodId ?? null
 }

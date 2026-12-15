@@ -36,7 +36,7 @@ export interface DayEntry {
 export const MOODS: Mood[] = [
   { id: 'joy', emoji: '😊', label: 'Радость', accent: '#c9b29a' },
   { id: 'calm', emoji: '😌', label: 'Спокойствие', accent: '#8a9aa6' },
-  { id: 'inspired', emoji: '💼', label: 'Занята', accent: '#b7c0c8' },
+  { id: 'inspired', emoji: '🎯', label: 'В фокусе', accent: '#b7c0c8' },
   { id: 'neutral', emoji: '😐', label: 'Нейтрально', accent: '#8e8790' },
   { id: 'tired', emoji: '😴', label: 'Усталость', accent: '#6f7a88' },
   { id: 'sad', emoji: '😔', label: 'Грусть', accent: '#6a5f6e' },

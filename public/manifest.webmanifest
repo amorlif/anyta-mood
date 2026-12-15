@@ -39,7 +39,7 @@
     {
       "name": "Виджет дня",
       "short_name": "Виджет",
-      "description": "Настроение и чем занят(а) сразу",
+      "description": "Настроение и чем занят/а сразу",
       "url": "/?view=glance",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     },

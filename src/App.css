@@ -2,14 +2,15 @@
   --mood-accent: var(--accent);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-press: cubic-bezier(0.2, 0.9, 0.2, 1);
-  --dur-fast: 0.18s;
-  --dur-med: 0.32s;
-  --dur-slow: 0.55s;
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --dur-fast: 0.2s;
+  --dur-med: 0.36s;
+  --dur-slow: 0.62s;
   position: relative;
   min-height: 100dvh;
   overflow-x: hidden;
   isolation: isolate;
-  transition: --mood-accent 0.45s var(--ease-out);
+  transition: --mood-accent 0.55s var(--ease-out);
 }
 
 .atmosphere {
@@ -28,9 +29,9 @@
   border-radius: 50%;
   filter: blur(48px);
   opacity: 0.42;
-  animation: drift 22s ease-in-out infinite;
+  animation: drift 26s ease-in-out infinite;
   will-change: transform;
-  transition: background 0.7s var(--ease-out), opacity 0.5s ease;
+  transition: background 0.85s var(--ease-out), opacity 0.6s ease;
 }
 
 .blob-a {
@@ -261,8 +262,8 @@
 }
 
 .mood-chip.is-selected .mood-emoji {
-  transform: scale(1.16);
-  animation: pop 0.5s var(--ease-out);
+  transform: scale(1.12);
+  animation: pop 0.55s var(--ease-spring);
 }
 
 .mood-label {
@@ -274,6 +275,81 @@
 }
 
 .mood-chip.is-selected .mood-label {
+  color: var(--ink);
+}
+
+.busy-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.busy-label {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.busy-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.busy-chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 0.95rem;
+  padding: 0.68rem 0.3rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  animation: rise 0.48s var(--ease-out) both;
+  transition:
+    transform var(--dur-fast) var(--ease-press),
+    border-color var(--dur-med) ease,
+    background var(--dur-med) ease,
+    box-shadow var(--dur-med) ease;
+}
+
+.busy-chip:nth-child(1) { animation-delay: 0.1s; }
+.busy-chip:nth-child(2) { animation-delay: 0.14s; }
+.busy-chip:nth-child(3) { animation-delay: 0.18s; }
+.busy-chip:nth-child(4) { animation-delay: 0.22s; }
+
+.busy-chip:active {
+  transform: scale(0.92);
+}
+
+.busy-chip.is-selected {
+  border-color: color-mix(in srgb, var(--accent-silver) 55%, var(--mood-accent));
+  background: color-mix(in srgb, var(--accent-silver) 14%, rgba(22, 20, 26, 0.75));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-silver) 12%, transparent);
+  transform: translateY(-1px);
+}
+
+.busy-chip.is-selected .busy-emoji {
+  animation: pop 0.45s var(--ease-spring);
+}
+
+.busy-emoji {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.busy-chip-label {
+  font-size: 0.68rem;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.busy-chip.is-selected .busy-chip-label {
   color: var(--ink);
 }
 
@@ -541,7 +617,9 @@
   font-size: 1rem;
   opacity: 0.85;
   padding: 0 0.15rem;
-  animation: soft-in 0.6s var(--ease-out) both;
+  animation:
+    soft-in 0.6s var(--ease-out) both,
+    pulse-soft 2.8s ease-in-out 0.6s infinite;
 }
 
 .glance-person {
@@ -574,11 +652,13 @@
   margin: 0.4rem 0 0;
   font-size: 2rem;
   line-height: 1;
-  transition: transform 0.4s var(--ease-out);
+  transition: transform 0.45s var(--ease-spring);
+  display: inline-block;
 }
 
 .glance-person.has-mood .glance-emoji {
   transform: scale(1.06);
+  animation: breathe 3.6s ease-in-out infinite;
 }
 
 .glance-mood {
@@ -595,6 +675,8 @@
   font-size: 0.86rem;
   line-height: 1.35;
   min-height: 1.2em;
+  animation: soft-in 0.38s var(--ease-out) both;
+  transition: color var(--dur-med) ease;
 }
 
 .glance-when {
@@ -790,13 +872,35 @@
 
 @keyframes pop {
   0% {
-    transform: scale(0.88);
+    transform: scale(0.9);
   }
-  55% {
-    transform: scale(1.2);
+  60% {
+    transform: scale(1.14);
   }
   100% {
-    transform: scale(1.16);
+    transform: scale(1.08);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1.04);
+  }
+  50% {
+    transform: scale(1.1);
   }
 }
 
@@ -818,9 +922,14 @@
   .flash,
   .mood-chip,
   .mood-emoji,
+  .busy-chip,
+  .busy-emoji,
   .save,
   .brand-egg,
   .glance-card,
+  .glance-heart,
+  .glance-emoji,
+  .glance-activity,
   .pair-panel,
   .pair-form,
   .pair-error,
@@ -831,5 +940,10 @@
   .easter-image {
     animation: none !important;
     transition: none !important;
+  }
+
+  .glance-person.has-mood .glance-emoji,
+  .mood-chip.is-selected .mood-emoji {
+    transform: none;
   }
 }
